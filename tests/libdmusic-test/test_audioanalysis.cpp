@@ -11,6 +11,8 @@
 // 4) 录音槽 startRecorder/suspendRecorder/stopRecorder：触发格式探测/QAudioSource 生命周期
 // 5) engineType=1（VLC/FFmpeg）分支：parseMetaFromLocalFile 走 ffmpeg 取时长、
 //    parseMetaCover/getMetaCoverImage 走 ffmpeg 提取封面、detectEncodings 的 CUE 分支
+// 6) parseFileTagCodec 编码检测回归防护（BUG-383325）：ID3v2 声明 Latin1 但字节
+//    实为 GBK/Big5 的脏标签检测，与正常 UTF-8 标签的无回归验证
 
 #include <gtest/gtest.h>
 
@@ -34,6 +36,7 @@
 #include <taglib/unsynchronizedlyricsframe.h>
 #include <taglib/synchronizedlyricsframe.h>
 #include <taglib/textidentificationframe.h>
+#include <cstring>
 
 #include "audioanalysis.h"
 #include "mediametaworker.h"
@@ -853,6 +856,183 @@ TEST_F(AudioAnalysisEnrichedTest, parseMetaLyricsExtractsSynchronizedLyrics)
 
     DmGlobal::setCachePath("");
     QFile::remove(lrc);
+}
+
+// ============================================================================
+// parseFileTagCodec 编码检测回归防护（BUG-383325 非中文 locale 下 GBK 歌名乱码）：
+// 真实世界常见脏标签 —— ID3v2 文本帧声明 ISO-8859-1 但字节实际是 GBK/Big5。
+// 用 Latin1 双射 trick（byte ↔ U+00xx）绕过 TagLib 转码直接写入原始字节，
+// 并在读回时校验字节往返一致，确保构造的确实是脏标签样本。
+// ============================================================================
+namespace {
+
+// 把原始字节写入 ID3v2 Latin1 文本帧（不经任何字符集转换）
+bool writeRawLatin1Tags(const QString &path, const QByteArray &title,
+                        const QByteArray &artist, const QByteArray &album)
+{
+    TagLib::MPEG::File f(path.toStdString().c_str());
+    if (!f.isValid())
+        return false;
+    TagLib::ID3v2::Tag *tag = f.ID3v2Tag(true);
+    if (!tag)
+        return false;
+    tag->removeFrames("TIT2");
+    tag->removeFrames("TPE1");
+    tag->removeFrames("TALB");
+    const char *ids[] = { "TIT2", "TPE1", "TALB" };
+    const QByteArray fields[] = { title, artist, album };
+    for (int i = 0; i < 3; i++) {
+        if (fields[i].isEmpty())
+            continue;
+        TagLib::ID3v2::TextIdentificationFrame *fr =
+            new TagLib::ID3v2::TextIdentificationFrame(ids[i], TagLib::String::Latin1);
+        fr->setText(TagLib::String(
+            TagLib::ByteVector(fields[i].constData(), fields[i].size()),
+            TagLib::String::Latin1));
+        tag->addFrame(fr);
+    }
+    return f.save();
+}
+
+// 构造脏标签 mp3 副本：copy sample.mp3 → 写原始字节 → 读回校验字节一致
+QString makeDirtyTagMp3Copy(const QString &name, const QByteArray &title,
+                            const QByteArray &artist, const QByteArray &album)
+{
+    const QString dst = QDir::temp().filePath(name);
+    QFile::remove(dst);
+    if (!QFile::copy(sampleMp3Path(), dst))
+        return QString();
+    if (!writeRawLatin1Tags(dst, title, artist, album)) {
+        QFile::remove(dst);
+        return QString();
+    }
+    // 读回校验：Latin1 声明的字节必须与写入的原始字节完全一致
+    TagLib::MPEG::File f(dst.toStdString().c_str());
+    auto roundTripOk = [](const TagLib::String &s, const QByteArray &expect) {
+        TagLib::ByteVector bv(s.toCString());
+        return static_cast<qsizetype>(bv.size()) == expect.size()
+            && memcmp(bv.data(), expect.constData(), expect.size()) == 0;
+    };
+    if (!f.isValid() || !f.tag()
+        || !roundTripOk(f.tag()->title(), title)
+        || !roundTripOk(f.tag()->artist(), artist)
+        || !roundTripOk(f.tag()->album(), album)) {
+        QFile::remove(dst);
+        return QString();
+    }
+    return dst;
+}
+
+// 构造正常 UTF-8 标签 mp3 副本（显式 UTF8 帧编码，isLatin1()=false）
+QString makeUtf8TagMp3Copy(const QString &name, const QString &title,
+                           const QString &artist, const QString &album)
+{
+    const QString dst = QDir::temp().filePath(name);
+    QFile::remove(dst);
+    if (!QFile::copy(sampleMp3Path(), dst))
+        return QString();
+    TagLib::MPEG::File f(dst.toStdString().c_str());
+    if (!f.isValid()) {
+        QFile::remove(dst);
+        return QString();
+    }
+    TagLib::ID3v2::Tag *tag = f.ID3v2Tag(true);
+    if (!tag) {
+        QFile::remove(dst);
+        return QString();
+    }
+    tag->removeFrames("TIT2");
+    tag->removeFrames("TPE1");
+    tag->removeFrames("TALB");
+    const char *ids[] = { "TIT2", "TPE1", "TALB" };
+    const QString texts[] = { title, artist, album };
+    for (int i = 0; i < 3; i++) {
+        if (texts[i].isEmpty())
+            continue;
+        TagLib::ID3v2::TextIdentificationFrame *fr =
+            new TagLib::ID3v2::TextIdentificationFrame(ids[i], TagLib::String::UTF8);
+        fr->setText(TagLib::String(texts[i].toStdString(), TagLib::String::UTF8));
+        tag->addFrame(fr);
+    }
+    if (!f.save()) {
+        QFile::remove(dst);
+        return QString();
+    }
+    return dst;
+}
+
+}  // namespace
+
+class AudioAnalysisTagCodecTest : public ::testing::Test
+{
+protected:
+    static void SetUpTestSuite()
+    {
+        // BUG-383325 实际样本的标签内容：GBK 字节 + Latin1 声明
+        s_gbkPath = makeDirtyTagMp3Copy("dmusic_test_dirty_gbk.mp3",
+                                        QByteArray::fromHex("c3b7c0bcc3b7c0bcced2b0aec4e3"),  // 梅兰梅兰我爱你
+                                        QByteArray::fromHex("b5cbc0f6befd"),                  // 邓丽君
+                                        QByteArray::fromHex("beadb5e4b8e8c7fa"));             // 经典歌曲
+        // 真 Big5 标签：防护 GB18030 试解码覆盖不得破坏已正确的 Big5 检测
+        s_big5Path = makeDirtyTagMp3Copy("dmusic_test_dirty_big5.mp3",
+                                         QByteArray::fromHex("b4b8a4d1a7d6bcd6b97c"),         // 晴天快樂頌
+                                         QByteArray::fromHex("a950aa4eaddb"),                 // 周杰倫
+                                         QByteArray::fromHex("b8adb466acfc"));                // 葉惠美
+        // 正常 UTF-8 标签：无回归验证
+        s_utf8Path = makeUtf8TagMp3Copy("dmusic_test_utf8tag.mp3",
+                                        QString::fromUtf8("那些花儿"),
+                                        QString::fromUtf8("朴树"),
+                                        QString::fromUtf8("我去2000年"));
+    }
+
+    static void TearDownTestSuite()
+    {
+        for (QString *p : { &s_gbkPath, &s_big5Path, &s_utf8Path }) {
+            if (!p->isEmpty()) {
+                QFile::remove(*p);
+                p->clear();
+            }
+        }
+    }
+
+    static QString s_gbkPath;
+    static QString s_big5Path;
+    static QString s_utf8Path;
+};
+QString AudioAnalysisTagCodecTest::s_gbkPath;
+QString AudioAnalysisTagCodecTest::s_big5Path;
+QString AudioAnalysisTagCodecTest::s_utf8Path;
+
+// GBK 字节被声明为 Latin1（BUG-383325 主场景）：应检出 GB18030 并正确解码中文
+TEST_F(AudioAnalysisTagCodecTest, gbkBytesDeclaredLatin1DetectedAsGb18030)
+{
+    ASSERT_FALSE(s_gbkPath.isEmpty()) << "无法构造 GBK 脏标签样本";
+    const auto meta = AudioAnalysis::creatMediaMeta(s_gbkPath);
+    EXPECT_EQ(meta.codec, "GB18030");
+    EXPECT_EQ(meta.title, QString::fromUtf8("梅兰梅兰我爱你"));
+    EXPECT_EQ(meta.artist, QString::fromUtf8("邓丽君"));
+    EXPECT_EQ(meta.album, QString::fromUtf8("经典歌曲"));
+}
+
+// 真 Big5 标签：ICU 已正确检出 Big5 时，GB18030 试解码不得覆盖（回归防护）
+TEST_F(AudioAnalysisTagCodecTest, genuineBig5NotClobberedByGb18030)
+{
+    ASSERT_FALSE(s_big5Path.isEmpty()) << "无法构造 Big5 脏标签样本";
+    const auto meta = AudioAnalysis::creatMediaMeta(s_big5Path);
+    EXPECT_EQ(meta.codec, "Big5");
+    EXPECT_EQ(meta.title, QString::fromUtf8("晴天快樂頌"));
+    EXPECT_EQ(meta.artist, QString::fromUtf8("周杰倫"));
+    EXPECT_EQ(meta.album, QString::fromUtf8("葉惠美"));
+}
+
+// 正常 UTF-8 标签：走 Unicode 分支，编码/标题不受 GB18030 检测影响
+TEST_F(AudioAnalysisTagCodecTest, utf8TagsUnaffected)
+{
+    ASSERT_FALSE(s_utf8Path.isEmpty()) << "无法构造 UTF-8 标签样本";
+    const auto meta = AudioAnalysis::creatMediaMeta(s_utf8Path);
+    EXPECT_EQ(meta.codec, "UTF-8");
+    EXPECT_EQ(meta.title, QString::fromUtf8("那些花儿"));
+    EXPECT_EQ(meta.artist, QString::fromUtf8("朴树"));
 }
 
 // ============================================================================

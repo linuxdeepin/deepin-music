@@ -238,17 +238,18 @@ bool AudioAnalysis::parseFileTagCodec(DMusic::MediaMeta &meta)
             if (detectCodec.isEmpty())
                 detectCodec = allDetectCodecs.value(0);
 
-            QString curStr = QString::fromLocal8Bit(tag->title().toCString());
-            if (curStr.isEmpty())
-                curStr = QString::fromLocal8Bit(tag->artist().toCString());
-            if (curStr.isEmpty())
-                curStr = QString::fromLocal8Bit(tag->album().toCString());
-
-            for (int i = 0; i < curStr.size(); i++) {
-                auto ch = curStr[i];
-                if (Utils::isChinese(ch)) {
-                    detectCodec = "GB18030";
-                    break;
+            // 只在 ICU 把 GB18030 排在当前所选编码之前时才覆盖，避免破坏真 Big5 文件
+            QTextCodec *gbCodec = QTextCodec::codecForName("GB18030");
+            int gbRank = allDetectCodecs.indexOf("GB18030");
+            int curRank = allDetectCodecs.indexOf(detectCodec);
+            if (gbCodec && gbRank >= 0 && (curRank < 0 || gbRank < curRank)) {
+                QString curStr = gbCodec->toUnicode(detectByte);
+                for (int i = 0; i < curStr.size(); i++) {
+                    auto ch = curStr[i];
+                    if (Utils::isChinese(ch)) {
+                        detectCodec = "GB18030";
+                        break;
+                    }
                 }
             }
         }
