@@ -1,3 +1,12 @@
+deepin-music (7.0.74) unstable; urgency=medium
+
+  * chore: add unit test build dependencies
+  * fix(player): play APE files via QtPlayer with interpolated progress (#877)
+  * fix: skip unsupported files on import and in next-track fallback (#876)
+  * fix: stop animation race in album view switch
+
+ -- Wang Yu <wangyu@uniontech.com>  Mon, 30 Nov 2026 09:11:10 +0800
+
 deepin-music (7.0.73) unstable; urgency=medium
 
   * fix(presenter): defer last-track restore until startup import finishes (#872)
