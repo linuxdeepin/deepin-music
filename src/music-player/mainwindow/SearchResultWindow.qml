@@ -65,6 +65,8 @@ Rectangle {
 
     StackView {
         id: navigationStackView
+        Accessible.name: "SearchResultWindow_NavigationStackView"
+        Accessible.role: Accessible.Pane
         anchors.fill: parent
         visible: curIndex < 0 ? false : true
 
@@ -90,6 +92,8 @@ Rectangle {
                         spacing: 10
                         FloatingButton {
                             id: playAllBtn
+                            Accessible.name: "SearchResultWindow_PlayAllButton"
+                            Accessible.role: Accessible.Button
                             width: 28; height: 28
                             icon.name: "headline_play_all"
                             icon.width: 28

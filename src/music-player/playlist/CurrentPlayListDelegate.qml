@@ -112,6 +112,8 @@ ItemDelegate{
             //layoutDirection: Qt.RightToLeft
             ActionButton {
                 id: heartBtn
+                Accessible.name: "CurrentPlayListDelegate_HeartButton"
+                Accessible.role: Accessible.Button
                 icon.name: favourite ? "heart_check" : "playlist_heart"
                 palette.windowText: favourite ? "#F75B5B" : undefined
                 icon.width: 20
@@ -126,6 +128,8 @@ ItemDelegate{
             }
             ActionButton {
                 id: addBtn
+                Accessible.name: "CurrentPlayListDelegate_AddButton"
+                Accessible.role: Accessible.Button
                 icon.name: rootRectangle.checked ? "playlist_add_checked" : "playlist_add"
                 icon.width: 20
                 icon.height: 20
@@ -139,6 +143,8 @@ ItemDelegate{
             }
             ActionButton {
                 id: delBtn
+                Accessible.name: "CurrentPlayListDelegate_DeleteButton"
+                Accessible.role: Accessible.Button
                 icon.name: rootRectangle.checked ? "playlist_delete_checked" : "playlist_delete"
                 icon.width: 20
                 icon.height: 20
@@ -150,6 +156,8 @@ ItemDelegate{
             }
             ActionButton {
                 id: moreBtn
+                Accessible.name: "CurrentPlayListDelegate_MoreButton"
+                Accessible.role: Accessible.Button
                 icon.name: rootRectangle.checked ? "playlist_more_checked" : "playlist_more"
                 icon.width: 20
                 icon.height: 20

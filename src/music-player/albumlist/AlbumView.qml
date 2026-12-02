@@ -42,11 +42,15 @@ Rectangle {
 
     StackView {
         id: stackView
+        Accessible.name: "AlbumView_StackView"
+        Accessible.role: Accessible.Pane
         width: contenWindow.width; height: contenWindow.height
         anchors.left: contenWindow.left;
         clip: true
         initialItem: Rectangle {
             id: albumView
+            Accessible.name: "AlbumView_Rectangle"
+            Accessible.role: Accessible.Pane
             color: "transparent"
             ToolButtonItem{
                 id: toolButtonItem

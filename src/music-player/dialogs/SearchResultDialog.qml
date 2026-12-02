@@ -103,6 +103,8 @@ Popup {
         id: resultItemTextDelegate
         Rectangle {
             id: itemRect
+            Accessible.name: "SearchResultDialog_TextItemRect"
+            Accessible.role: Accessible.Pane
             property int resultIndex: index
             width: parent.width
             height: itemHeight
@@ -148,6 +150,8 @@ Popup {
         id: resultItemImgDelegate
         Rectangle {
             id: itemRect
+            Accessible.name: "SearchResultDialog_ImgItemRect"
+            Accessible.role: Accessible.Pane
             property int resultIndex: (model.type === "album"
                                        ? (searchResultRect.songList == null ? 0 : searchResultRect.songList.length)
                                          + searchResultRect.artistModel.count

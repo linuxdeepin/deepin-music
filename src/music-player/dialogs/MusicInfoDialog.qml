@@ -31,6 +31,8 @@ DialogWindow {
     }
 
     header: DialogTitleBar {
+        Accessible.name: "MusicInfoDialog_TitleBar"
+        Accessible.role: Accessible.Pane
         enableInWindowBlendBlur: false
         content: Loader {
             anchors.fill: parent

@@ -34,6 +34,8 @@ DialogWindow {
     }
 
     header: DialogTitleBar {
+        Accessible.name: "DeleteLocalDialog_TitleBar"
+        Accessible.role: Accessible.Pane
         enableInWindowBlendBlur: false
     }
     ColumnLayout {
@@ -66,6 +68,8 @@ DialogWindow {
             Layout.topMargin: 10
             Layout.fillWidth: true
             WarningButton {
+                Accessible.name: "DeleteLocalDialog_DeleteButton"
+                Accessible.role: Accessible.Button
                 text: qsTr("Delete")
                 Layout.preferredWidth: 185
                 Layout.alignment: Qt.AlignRight

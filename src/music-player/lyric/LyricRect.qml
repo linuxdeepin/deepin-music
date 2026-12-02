@@ -88,6 +88,8 @@ Rectangle {
 
         Rectangle {
             id: lyricItemRect
+            Accessible.name: "LyricRect_LyricItemRect"
+            Accessible.role: Accessible.Pane
             width: parent ? parent.width : 0
             height: itemHeight
             color: "#00000000"

@@ -103,6 +103,8 @@ ItemDelegate {
     }
     LineEdit {
         id: keyLineEdit
+        Accessible.name: "SideBarItemDelegate_KeyLineEdit"
+        Accessible.role: Accessible.EditableText
         width: item.width - 8
         anchors {
             left: item.left

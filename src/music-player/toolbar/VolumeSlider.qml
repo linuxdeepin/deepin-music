@@ -9,6 +9,8 @@ import QtQuick.Controls 2.0
 import org.deepin.dtk 1.0
 
 FloatingPanel {
+    Accessible.name: "VolumeSlider_FloatingPanel"
+    Accessible.role: Accessible.Pane
     property int volume: 0
     property bool isMute: false
 
@@ -64,6 +66,8 @@ FloatingPanel {
             }
         }
         ActionButton {
+            Accessible.name: "VolumeSlider_MuteButton"
+            Accessible.role: Accessible.Button
             icon.name: isMute ? "toolbar_volume-" : "toolbar_volume+"
             icon.width: 36
             icon.height: 36

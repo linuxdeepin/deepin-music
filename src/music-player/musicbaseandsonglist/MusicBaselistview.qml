@@ -17,6 +17,8 @@ Rectangle {
     color: Qt.rgba(0, 0, 0, 0)
     ScrollView {
         id: musicBaseScrollView
+        Accessible.name: "MusicBaselistview_ScrollView"
+        Accessible.role: Accessible.Pane
         clip: true
         focus: true
         width: 220
@@ -55,6 +57,8 @@ Rectangle {
                 Accessible.role: Accessible.Pane
                 action: FloatingButton {
                     id: addPlaylistBtn
+                    Accessible.name: "MusicBaselistview_AddPlaylistButton"
+                    Accessible.role: Accessible.Button
                     width: 21; height: 21
                     checked: false
 
