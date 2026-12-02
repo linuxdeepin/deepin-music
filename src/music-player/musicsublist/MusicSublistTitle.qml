@@ -88,6 +88,8 @@ Rectangle{
                 name: "headline_play_bottom";
                 sourceSize: Qt.size(34, 34)
                 ActionButton {
+                    Accessible.name: "MusicSublistTitle_PlayActionButton"
+                    Accessible.role: Accessible.Button
                     anchors.fill: playall
                     icon.name: "list_play";
                     width: 20; height: 20

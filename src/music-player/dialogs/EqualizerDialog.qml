@@ -82,6 +82,8 @@ DialogWindow {
         value: Qt.Dialog | Qt.WindowCloseButtonHint | Qt.MSWindowsFixedSizeDialogHint | Qt.FramelessWindowHint
     }
     header: DialogTitleBar {
+        Accessible.name: "EqualizerDialog_TitleBar"
+        Accessible.role: Accessible.Pane
         enableInWindowBlendBlur: false
     }
 

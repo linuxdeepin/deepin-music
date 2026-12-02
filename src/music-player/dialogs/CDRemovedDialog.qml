@@ -30,6 +30,8 @@ DialogWindow {
     }
 
     header: DialogTitleBar {
+        Accessible.name: "CDRemovedDialog_TitleBar"
+        Accessible.role: Accessible.Pane
         enableInWindowBlendBlur: false
     }
 

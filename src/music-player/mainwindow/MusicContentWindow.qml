@@ -40,6 +40,8 @@ Rectangle {
     }
     StackView {
         id: listViewStackView
+        Accessible.name: "MusicContentWindow_ListViewStackView"
+        Accessible.role: Accessible.Pane
         width: parent.width - musicBaselist.width
         height: parent.height - 70
         anchors.left: musicBaselist.right

@@ -198,6 +198,8 @@ ItemDelegate{
             spacing: 10
             Item {
                 id: addButton
+                Accessible.name: "AllMusicListDelegate_AddButtonItem"
+                Accessible.role: Accessible.Pane
                 width: 16
                 height: 32
                 DciIcon {
@@ -229,6 +231,8 @@ ItemDelegate{
             }
             Item {
                 id: moreButton
+                Accessible.name: "AllMusicListDelegate_MoreButtonItem"
+                Accessible.role: Accessible.Pane
                 width: 16
                 height: 32
                 DciIcon {
@@ -311,6 +315,8 @@ ItemDelegate{
                     }
 
                     Item {
+                        Accessible.name: "AllMusicListDelegate_IndexPlaybackItem"
+                        Accessible.role: Accessible.Pane
                         width: 32
                         height: 32
                         anchors.centerIn: parent

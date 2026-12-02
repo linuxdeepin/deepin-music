@@ -91,6 +91,8 @@ Rectangle {
                 }
                 ActionButton {
                     id: playbutton
+                    Accessible.name: "ArtistGridDelegate_PlayButton"
+                    Accessible.role: Accessible.Button
                     anchors.centerIn: circular_img
                     icon.width: 40; icon.height: 40
                     icon.name: globalVariant.playingIconName //"details_playing"

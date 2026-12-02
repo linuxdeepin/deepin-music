@@ -36,6 +36,8 @@ DialogWindow {
     }
 
     header: DialogTitleBar {
+        Accessible.name: "DeleteSonglistDialog_TitleBar"
+        Accessible.role: Accessible.Pane
         enableInWindowBlendBlur: false
     }
 
@@ -66,6 +68,8 @@ DialogWindow {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 10
             WarningButton {
+                Accessible.name: "DeleteSonglistDialog_DeleteButton"
+                Accessible.role: Accessible.Button
                 Layout.preferredWidth: 185
                 height: 36
                 text: removeMusic ? qsTr("Remove") : qsTr("Delete")

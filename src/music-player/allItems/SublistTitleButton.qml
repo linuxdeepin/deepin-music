@@ -86,6 +86,8 @@ Rectangle {
             }
         }
         FloatingButton {
+            Accessible.name: "SublistTitleButton_MoreButton"
+            Accessible.role: Accessible.Button
             anchors.left: palyall.right; anchors.leftMargin: 20
             anchors.bottom: palyall.bottom
             width: 30

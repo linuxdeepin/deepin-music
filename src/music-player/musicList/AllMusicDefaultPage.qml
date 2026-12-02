@@ -41,6 +41,8 @@ Rectangle {
     color: "transparent"
     StackView {
         id: defaultStackview
+        Accessible.name: "AllMusicDefaultPage_StackView"
+        Accessible.role: Accessible.Pane
         anchors.centerIn: parent
         anchors.top: parent.top; anchors.topMargin: 107
         width: 376; height: 242
@@ -97,6 +99,8 @@ Rectangle {
                 height: 20;
                 text: qsTr(" scan the Music directory");
                 color: palette.highlight
+                Accessible.name: "AllMusicDefaultPage_ScanMusicDirLabel"
+                Accessible.role: Accessible.Label
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.LeftButton
