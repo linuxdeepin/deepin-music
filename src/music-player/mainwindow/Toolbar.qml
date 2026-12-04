@@ -82,6 +82,8 @@ ToolFloatingPanel {
             property bool hovered: false
 
             id: coverRect
+            Accessible.name: "Toolbar_CoverRect"
+            Accessible.role: Accessible.Pane
             width: coverRectWidth
             height: coverRectWidth
             radius: 8
@@ -205,6 +207,8 @@ ToolFloatingPanel {
                 anchors.verticalCenter: parent.verticalCenter
                     ActionButton {
                         id: likeBtn
+                        Accessible.name: "Toolbar_LikeButton"
+                        Accessible.role: Accessible.Button
                         width: 36
                         height: 36
                         visible: showExtendedControls  // 窗口窄时隐藏
@@ -237,6 +241,8 @@ ToolFloatingPanel {
                     }
                     ActionButton {
                         id: prevBtn
+                        Accessible.name: "Toolbar_PreviousButton"
+                        Accessible.role: Accessible.Button
                         width: 36
                         height: 36
                         anchors.verticalCenter: parent.verticalCenter
@@ -258,6 +264,8 @@ ToolFloatingPanel {
                     }
                     ActionButton {
                         id: playPauseBtn
+                        Accessible.name: "Toolbar_PlayPauseButton"
+                        Accessible.role: Accessible.Button
                         width: 36
                         height: 36
                         anchors.verticalCenter: parent.verticalCenter
@@ -279,6 +287,8 @@ ToolFloatingPanel {
                     }
                     ActionButton {
                         id: nextBtn
+                        Accessible.name: "Toolbar_NextButton"
+                        Accessible.role: Accessible.Button
                         width: 36
                         height: 36
                         anchors.verticalCenter: parent.verticalCenter
@@ -301,6 +311,8 @@ ToolFloatingPanel {
                     }
                     ActionButton {
                         id: playModeBtn
+                        Accessible.name: "Toolbar_PlayModeButton"
+                        Accessible.role: Accessible.Button
                         width: 36
                         height: 36
                         visible: showExtendedControls  // 窗口窄时隐藏

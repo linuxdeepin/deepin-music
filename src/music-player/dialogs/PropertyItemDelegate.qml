@@ -1,4 +1,4 @@
-// Copyright (C) 2022 UnionTech Technology Co., Ltd.
+// Copyright (C) 2022-2026 UnionTech Technology Co., Ltd.
 // SPDX-FileCopyrightText: 2023 UnionTech Software Technology Co., Ltd.
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
@@ -16,6 +16,8 @@ Control {
     property string iconName
     signal clicked()
     property Component action: ActionButton {
+        Accessible.name: "PropertyItemDelegate_ActionButton"
+        Accessible.role: Accessible.Button
         visible: control.iconName
         Layout.alignment: Qt.AlignRight
         icon {

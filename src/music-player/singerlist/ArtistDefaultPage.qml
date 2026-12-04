@@ -67,6 +67,8 @@ Rectangle {
                 height: 20;
                 text: qsTr(" scan the Music directory");
                 color: palette.highlight
+                Accessible.name: "ArtistDefaultPage_ScanMusicDirLabel"
+                Accessible.role: Accessible.Label
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.LeftButton

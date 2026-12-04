@@ -56,6 +56,8 @@ TitleBar {
         }
     }
     ActionButton {
+        Accessible.name: "WindowTitlebar_LyricHideButton"
+        Accessible.role: Accessible.Button
         icon.name: "go_down"
         icon.width: 12
         icon.height: 12
@@ -128,6 +130,8 @@ TitleBar {
         value: Qt.Dialog | Qt.WindowCloseButtonHint | Qt.FramelessWindowHint
     }
                 header: DialogTitleBar {
+                    Accessible.name: "WindowTitlebar_AboutDialogTitleBar"
+                    Accessible.role: Accessible.Pane
                     enableInWindowBlendBlur: false
                 }
                 onVisibleChanged: {
@@ -233,6 +237,8 @@ TitleBar {
                 visible: titleRowLayout.showNavButtons  // 窗口很窄时隐藏导航按钮
                 IconButton {
                     id: preBtn
+                    Accessible.name: "WindowTitlebar_PreviousPageButton"
+                    Accessible.role: Accessible.Button
                     icon.name: "arrow_ordinary_left"
                     visible: !isLyricShow
                     opacity: (globalVariant.globalSwitchButtonStatus === 2) ? opat: disableOpat
@@ -252,6 +258,8 @@ TitleBar {
                 }
                 IconButton {
                     id: nextBtn
+                    Accessible.name: "WindowTitlebar_NextPageButton"
+                    Accessible.role: Accessible.Button
                     icon.name: "arrow_ordinary_right"
                     visible: !isLyricShow
                     opacity: (globalVariant.globalSwitchButtonStatus === 1) ? opat: disableOpat
@@ -269,6 +277,8 @@ TitleBar {
             }
             SearchEdit {
                 id: searchEdit
+                Accessible.name: "WindowTitlebar_SearchEdit"
+                Accessible.role: Accessible.EditableText
                 visible: !isLyricShow && titleRowLayout.showSearchEdit  // 窗口窄时隐藏
                 opacity: opat
                 Layout.preferredWidth: titleRowLayout.showSearchEdit ? 300 : 0
@@ -423,6 +433,8 @@ TitleBar {
 
             IconButton {
                 id: addBtn
+                Accessible.name: "WindowTitlebar_AddMusicButton"
+                Accessible.role: Accessible.Button
                 icon.name: "action_add"
                 visible: !isLyricShow && titleRowLayout.showSearchEdit  // 窗口窄时隐藏
                 opacity: opat

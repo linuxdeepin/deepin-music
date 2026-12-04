@@ -35,6 +35,8 @@ DialogWindow {
     }
 
     header: DialogTitleBar {
+        Accessible.name: "CloseConfirmDialog_TitleBar"
+        Accessible.role: Accessible.Pane
         enableInWindowBlendBlur: false
     }
 

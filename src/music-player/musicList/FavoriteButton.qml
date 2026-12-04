@@ -19,6 +19,8 @@ Item {
     height: 32
 
     ActionButton {
+        Accessible.name: "FavoriteButton_ActionButton"
+        Accessible.role: Accessible.Button
         anchors.fill: parent
         visible: root.favorite
         hoverEnabled: false

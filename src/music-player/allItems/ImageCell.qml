@@ -61,6 +61,8 @@ Rectangle {
 
     Item {
         id: playActionButton
+        Accessible.name: "ImageCell_PlayActionButton"
+        Accessible.role: Accessible.Pane
         width: 32
         height: 32
         anchors.centerIn: image

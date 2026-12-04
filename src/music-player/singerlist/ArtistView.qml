@@ -40,11 +40,15 @@ Rectangle {
 
     StackView {
         id: myStackView
+        Accessible.name: "ArtistView_StackView"
+        Accessible.role: Accessible.Pane
         anchors.fill: contenWindow
         width: contenWindow.width; height: contenWindow.height
         clip: true
         initialItem: Rectangle {
             id: rootRectangle
+            Accessible.name: "ArtistView_Rectangle"
+            Accessible.role: Accessible.Pane
             color: Qt.rgba(0, 0, 0, 0)
             ToolButtonItem{
                 id: toolButtonItem

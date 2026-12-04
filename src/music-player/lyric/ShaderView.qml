@@ -31,6 +31,8 @@ Item {
 
             StackView {
                 id: stack
+                Accessible.name: "ShaderView_StackView"
+                Accessible.role: Accessible.Pane
                 width: parent.width;
                 height: parent.height;
 

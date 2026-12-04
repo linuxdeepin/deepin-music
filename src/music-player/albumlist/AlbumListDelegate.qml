@@ -18,6 +18,8 @@ ItemDelegate{
         id: hoverbuttons
         ActionButton {
             id: moreButton
+            Accessible.name: "AlbumListDelegate_MoreButton"
+            Accessible.role: Accessible.Button
             icon.name: itemDelegate.checked ? "list_more_checked" : "list_more"
             icon.width: 20; icon.height: 20
             onClicked: {

@@ -30,6 +30,8 @@ Rectangle{
         spacing: 10
         FloatingButton {
             id: palyBtn
+            Accessible.name: "ToolButtonItem_PlayAllButton"
+            Accessible.role: Accessible.Button
             enabled: isPlayAll
             width: 28; height: 28
             icon.name: "headline_play_all"
