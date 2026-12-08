@@ -1,3 +1,15 @@
+deepin-music (7.0.75) unstable; urgency=medium
+
+  * chore: Update version to 7.0.75
+  * fix(mpris): update D-Bus capabilities dynamically by playback state
+  * fix: add Accessible.name and Accessible.role for QML AT-SPI coverage
+  * fix(ut): bootstrap missing build/runtime deps in test script
+  * chore: update SPDX copyright/license headers for CI check
+  * fix(test): add lcov 2.x version-gated --ignore-errors for coverage scripts
+  * fix: use GB18030 codec for ID3v1 tag encoding detection
+
+ -- zhanghongyuan <zhanghongyuan@uniontech.com>  Tue, 08 Dec 2026 20:35:34 +0800
+
 deepin-music (7.0.74) unstable; urgency=medium
 
   * chore: add unit test build dependencies
