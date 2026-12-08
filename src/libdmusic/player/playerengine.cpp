@@ -254,10 +254,7 @@ void PlayerEngine::setMprisPlayer(const QString &serviceName, const QString &des
     m_data->m_mprisPlayer->setIdentity(identity);
     m_data->m_mprisPlayer->setCanControl(true);
     m_data->m_mprisPlayer->setCanPlay(true);
-    m_data->m_mprisPlayer->setCanGoNext(true);
-    m_data->m_mprisPlayer->setCanGoPrevious(true);
-    m_data->m_mprisPlayer->setCanPause(true);
-    m_data->m_mprisPlayer->setCanSeek(true);
+    updateMprisCaps();
 
     connect(this, &PlayerEngine::playbackStatusChanged,
     this, [ = ](DmGlobal::PlaybackStatus playbackStatus) {
@@ -272,6 +269,8 @@ void PlayerEngine::setMprisPlayer(const QString &serviceName, const QString &des
             m_data->m_mprisPlayer->setPlaybackStatus(Mpris::Stopped);
             break;
         }
+        // 无当前曲目时，Position 会残留上一曲的值且 CanSeek/CanPause 语义失效
+        updateMprisCaps();
     });
 
     connect(m_data->m_mprisPlayer, &MprisPlayer::seekRequested,
@@ -317,7 +316,7 @@ void PlayerEngine::setMprisPlayer(const QString &serviceName, const QString &des
         }
     });
 
-    connect(m_data->m_mprisPlayer, &MprisPlayer::pauseRequested, this, &PlayerEngine::pauseNow);
+    connect(m_data->m_mprisPlayer, &MprisPlayer::playPauseRequested, this, &PlayerEngine::playPause);
 
     connect(m_data->m_mprisPlayer, &MprisPlayer::nextRequested,
     this, [ = ]() {
@@ -502,6 +501,27 @@ void PlayerEngine::invalidatePlayableMetaCache()
     m_data->m_playableMetaCacheValid = false;
 }
 
+void PlayerEngine::updateMprisCaps()
+{
+#ifdef Q_OS_LINUX
+    if (!m_data->m_mprisPlayer)
+        return;
+
+    // Stopped 且无当前曲目时：Position 清零、禁用 Pause/Seek/Next/Previous，
+    // 避免 D-Bus 消费者读到残留属性后误操作；恢复播放时由 setMediaMeta 还原
+    const bool hasTrack = !getMediaMeta().hash.isEmpty();
+    const bool playing = playbackStatus() == DmGlobal::Playing;
+    qCDebug(dmMusic) << "Updating MPRIS caps, hasTrack:" << hasTrack << "playing:" << playing;
+
+    m_data->m_mprisPlayer->setCanGoNext(hasTrack || !isEmpty());
+    m_data->m_mprisPlayer->setCanGoPrevious(hasTrack || !isEmpty());
+    m_data->m_mprisPlayer->setCanPause(playing);
+    m_data->m_mprisPlayer->setCanSeek(hasTrack);
+    if (!hasTrack)
+        m_data->m_mprisPlayer->setPosition(0);
+#endif
+}
+
 void PlayerEngine::cancelManualNavigation()
 {
     if (m_data->m_pendingManualNavigation == 0 && !m_data->m_manualNavigationTimer->isActive())
@@ -534,6 +554,7 @@ void PlayerEngine::addMetasToPlayList(const QList<MediaMeta> &metaList)
     cancelManualNavigation();
     m_data->m_metaList << metaList;
     invalidatePlayableMetaCache();
+    updateMprisCaps();
 }
 
 void PlayerEngine::replaceMetasToPlayList(const QList<MediaMeta> &metaList)
@@ -542,6 +563,7 @@ void PlayerEngine::replaceMetasToPlayList(const QList<MediaMeta> &metaList)
     cancelManualNavigation();
     m_data->m_metaList = metaList;
     invalidatePlayableMetaCache();
+    updateMprisCaps();
 }
 
 void PlayerEngine::removeMetaFromPlayList(const QString &metaHash)
@@ -552,6 +574,7 @@ void PlayerEngine::removeMetaFromPlayList(const QString &metaHash)
         if (m_data->m_metaList[i].hash == metaHash) {
             m_data->m_metaList.removeAt(i);
             invalidatePlayableMetaCache();
+            updateMprisCaps();
             qCDebug(dmMusic) << "Meta removed from play list";
             break;
         }
@@ -581,8 +604,10 @@ void PlayerEngine::removeMetasFromPlayList(const QStringList &metaHashs)
             break;
         }
     }
-    if (metaListChanged)
+    if (metaListChanged) {
         invalidatePlayableMetaCache();
+        updateMprisCaps();
+    }
 
     if (m_data->m_metaList.isEmpty()) {
         qCDebug(dmMusic) << "Play list is empty, stop";
@@ -606,6 +631,7 @@ void PlayerEngine::clearPlayList(bool stopFlag)
     cancelManualNavigation();
     m_data->m_metaList.clear();
     invalidatePlayableMetaCache();
+    updateMprisCaps();
     if (stopFlag && !getMediaMeta().hash.isEmpty()) {
         qCDebug(dmMusic) << "Stop flag is true, stop player";
         stop();
@@ -998,25 +1024,31 @@ void PlayerEngine::resetDBusMpris(const DMusic::MediaMeta &meta)
 {
 #ifdef Q_OS_LINUX
     qCDebug(dmMusic) << "Resetting DBus Mpris with meta:" << meta.title;
-    QVariantMap metadata;
-    metadata.insert(Mpris::metadataToString(Mpris::Title), meta.title);
-    metadata.insert(Mpris::metadataToString(Mpris::Artist), meta.artist);
-    metadata.insert(Mpris::metadataToString(Mpris::Album), meta.album);
-    metadata.insert(Mpris::metadataToString(Mpris::Length), meta.length);
-    QString str = DmGlobal::cachePath() + "/images/" + meta.hash + ".jpg";
-    QFileInfo info(str);
-    if (!info.exists()) {
-        qCDebug(dmMusic) << "Cover image not found, using default";
-        str =  DmGlobal::cachePath()  + "/images/" + "default_cover_max.jpg";
-        info.setFile(str);
+    if (meta.hash.isEmpty()) {
+        // 当前曲目被清空（如 stop/换歌单），按 MPRIS2 规范元数据应为空
+        m_data->m_mprisPlayer->setMetadata(QVariantMap());
+    } else {
+        QVariantMap metadata;
+        metadata.insert(Mpris::metadataToString(Mpris::Title), meta.title);
+        metadata.insert(Mpris::metadataToString(Mpris::Artist), meta.artist);
+        metadata.insert(Mpris::metadataToString(Mpris::Album), meta.album);
+        metadata.insert(Mpris::metadataToString(Mpris::Length), meta.length);
+        QString str = DmGlobal::cachePath() + "/images/" + meta.hash + ".jpg";
+        QFileInfo info(str);
         if (!info.exists()) {
-            QIcon icon = QIcon::fromTheme("cover_max");
-            icon.pixmap(QSize(50, 50)).save(str);
+            qCDebug(dmMusic) << "Cover image not found, using default";
+            str =  DmGlobal::cachePath()  + "/images/" + "default_cover_max.jpg";
+            info.setFile(str);
+            if (!info.exists()) {
+                QIcon icon = QIcon::fromTheme("cover_max");
+                icon.pixmap(QSize(50, 50)).save(str);
+            }
         }
+        str = "file://" + str;
+        metadata.insert(Mpris::metadataToString(Mpris::ArtUrl), str);
+        m_data->m_mprisPlayer->setMetadata(metadata);
     }
-    str = "file://" + str;
-    metadata.insert(Mpris::metadataToString(Mpris::ArtUrl), str);
-    m_data->m_mprisPlayer->setMetadata(metadata);
+    updateMprisCaps();
     qCDebug(dmMusic) << "DBus Mpris reset with meta:" << meta.title;
 #endif
 #ifdef Q_OS_WIN

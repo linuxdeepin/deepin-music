@@ -22,6 +22,8 @@
 #include "playerbase.h"
 #include "playerengine.h"
 #include "global.h"
+#include <MprisQt/mprisplayer.h>
+#include <QRegularExpression>
 
 // ============================================================================
 // FakePlayer（注入 stub）：内存模拟播放后端，记录调用 + 可控状态
@@ -1731,4 +1733,122 @@ TEST(PlayerEngineCancelManualNavTest, addMetasDuringPendingNavigationCancels)
     DMusic::MediaMeta m3 = makePlayableCda("cn3");
     env.engine->addMetasToPlayList({m3});           // → cancelManualNavigation 命中清零分支
     EXPECT_EQ(env.engine->getMetas().size(), 3);
+}
+
+// ============================================================================
+// MPRIS 能力位：Stopped 且无当前曲目时不应暴露 Pause/Seek/Next/Previous，
+// Position 必须归零，避免 D-Bus 消费者读到残留属性（bug: 属性恒为 true）
+// ============================================================================
+static MprisPlayer *findMpris(PlayerEngine *engine)
+{
+    return engine->findChild<MprisPlayer *>();
+}
+
+static QString mprisCapsSummary(MprisPlayer *mpris)
+{
+    return QString("canPlay=%1 canPause=%2 canSeek=%3 canNext=%4 canPrev=%5 pos=%6 metaEmpty=%7")
+        .arg(mpris->canPlay()).arg(mpris->canPause()).arg(mpris->canSeek())
+        .arg(mpris->canGoNext()).arg(mpris->canGoPrevious())
+        .arg(mpris->position()).arg(mpris->metadata().isEmpty());
+}
+
+static void expectCaps(MprisPlayer *mpris, bool canPause, bool canSeek,
+                       bool canNext, bool canPrev, qlonglong pos)
+{
+    EXPECT_EQ(mpris->canPause(), canPause);
+    EXPECT_EQ(mpris->canSeek(), canSeek);
+    EXPECT_EQ(mpris->canGoNext(), canNext);
+    EXPECT_EQ(mpris->canGoPrevious(), canPrev);
+    EXPECT_EQ(mpris->position(), pos);
+}
+
+// 初始化后（Stopped、无曲目）：无可暂停/跳转对象，能力位应关闭
+TEST(PlayerEngineMprisCapsTest, initStoppedNoTrackDisablesCapsAndZeroesPosition)
+{
+    InjectedEngine env;
+    MprisPlayer *mpris = findMpris(env.engine.get());
+    ASSERT_NE(mpris, nullptr);
+    EXPECT_EQ(mpris->playbackStatus(), Mpris::Stopped);
+    expectCaps(mpris, /*canPause=*/false, /*canSeek=*/false, /*canNext=*/false,
+               /*canPrev=*/false, /*pos=*/0);
+    EXPECT_TRUE(mpris->metadata().isEmpty());
+}
+
+// 设置当前曲目后：恢复 Next/Previous/Seek，元数据非空
+TEST(PlayerEngineMprisCapsTest, setMediaMetaEnablesCapsAndFillsMetadata)
+{
+    InjectedEngine env;
+    MprisPlayer *mpris = findMpris(env.engine.get());
+    ASSERT_NE(mpris, nullptr);
+
+    DMusic::MediaMeta m = makePlayableCda("mc1");
+    m.title = "Caps Song";
+    env.engine->addMetasToPlayList({m});
+    env.engine->setMediaMeta(m);
+
+    EXPECT_FALSE(mpris->metadata().isEmpty());
+    expectCaps(mpris, /*canPause=*/false, /*canSeek=*/true, /*canNext=*/true,
+               /*canPrev=*/true, /*pos=*/0);
+}
+
+// stop() 清空当前曲目后：能力位回退关闭、Position 归零、元数据清空
+TEST(PlayerEngineMprisCapsTest, stopClearingTrackDisablesCapsAndZeroesPosition)
+{
+    InjectedEngine env;
+    MprisPlayer *mpris = findMpris(env.engine.get());
+    ASSERT_NE(mpris, nullptr);
+
+    DMusic::MediaMeta m = makePlayableCda("mc2");
+    env.engine->addMetasToPlayList({m});
+    env.engine->setMediaMeta(m);
+    env.engine->stop();                             // m_player->stop + setMediaMeta(empty)
+
+    EXPECT_EQ(mpris->playbackStatus(), Mpris::Stopped);
+    EXPECT_TRUE(mpris->metadata().isEmpty());
+    expectCaps(mpris, /*canPause=*/false, /*canSeek=*/false, /*canNext=*/true,
+               /*canPrev=*/true, /*pos=*/0);
+}
+
+// 播放列表清空后（含当前曲目）：Next/Previous 也应关闭
+TEST(PlayerEngineMprisCapsTest, clearPlaylistWithTrackDisablesAllNavCaps)
+{
+    InjectedEngine env;
+    MprisPlayer *mpris = findMpris(env.engine.get());
+    ASSERT_NE(mpris, nullptr);
+
+    DMusic::MediaMeta m = makePlayableCda("mc3");
+    env.engine->addMetasToPlayList({m});
+    env.engine->setMediaMeta(m);
+    env.engine->clearPlayList();                    // stopFlag=true → stop + 清列表
+
+    expectCaps(mpris, /*canPause=*/false, /*canSeek=*/false, /*canNext=*/false,
+               /*canPrev=*/false, /*pos=*/0);
+}
+
+// 播放中（Paused 之外）：CanPause 应打开；暂停后回关
+TEST(PlayerEngineMprisCapsTest, playingStateTogglesCanPause)
+{
+    InjectedEngine env;
+    MprisPlayer *mpris = findMpris(env.engine.get());
+    ASSERT_NE(mpris, nullptr);
+
+    DMusic::MediaMeta m = makePlayableCda("mc4");
+    env.engine->addMetasToPlayList({m});
+    env.engine->setMediaMeta(m);
+
+    // FakePlayer.play() 后状态变 Playing，经 stateChanged 信号同步到 MPRIS
+    env.fake->m_fakeState = DmGlobal::Playing;
+    emit env.fake->stateChanged(DmGlobal::Playing);
+    EXPECT_EQ(mpris->playbackStatus(), Mpris::Playing);
+    EXPECT_TRUE(mpris->canPause());
+
+    env.fake->m_fakeState = DmGlobal::Paused;
+    emit env.fake->stateChanged(DmGlobal::Paused);
+    EXPECT_EQ(mpris->playbackStatus(), Mpris::Paused);
+    EXPECT_FALSE(mpris->canPause());
+
+    env.fake->m_fakeState = DmGlobal::Stopped;
+    emit env.fake->stateChanged(DmGlobal::Stopped);
+    EXPECT_EQ(mpris->playbackStatus(), Mpris::Stopped);
+    EXPECT_FALSE(mpris->canPause());
 }

@@ -95,6 +95,7 @@ signals:
 private:
     void playNextMeta(const DMusic::MediaMeta &meta, bool isAuto, bool playFlag = true);
     void resetDBusMpris(const DMusic::MediaMeta &meta);
+    void updateMprisCaps();
     void switchToNewTrackWithFade(const DMusic::MediaMeta &meta, bool playFlag = true,
                                   bool keepManualNavigation = false);
     void switchToNewTrackWithFade(const QString &metaHash, bool playFlag = true);
