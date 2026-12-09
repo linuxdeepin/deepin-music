@@ -698,7 +698,7 @@
     <message>
         <location filename="../src/music-player/mainwindow/MainWindow.qml" line="221"/>
         <source>Next</source>
-        <translation>Dalej</translation>
+        <translation>Następna</translation>
     </message>
     <message>
         <location filename="../src/music-player/mainwindow/MainWindow.qml" line="232"/>
