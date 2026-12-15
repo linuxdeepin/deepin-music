@@ -5,7 +5,7 @@ mode = developer
 
 [deepin-music.deepin-music]
 file_filter = translations/deepin-music_<lang>.ts
-source_file = translations/deepin-music_en_US.ts
+source_file = translations/deepin-music_en.ts
 source_lang = en_US
 type = QT
 

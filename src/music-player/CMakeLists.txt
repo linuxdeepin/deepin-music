@@ -133,7 +133,7 @@ set_directory_properties(PROPERTIES CLEAN_NO_CUSTOM 1)
 #set(TS
 #    translations/${CMD_NAME}.ts
 #    translations/${CMD_NAME}_zh_CN.ts
-#    translations/${CMD_NAME}_en_US.ts
+#    translations/${CMD_NAME}_en.ts
 #    )
 
 #set_source_files_properties(${qmfiles} PROPERTIES OUTPUT_LOCATION "translations")
