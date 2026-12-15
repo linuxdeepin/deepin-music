@@ -323,12 +323,12 @@
     <message>
         <location filename="../src/music-player/singerlist/ArtistView.qml" line="54"/>
         <source>Artists</source>
-        <translation>Artist</translation>
+        <translation>Artister</translation>
     </message>
     <message>
         <location filename="../src/music-player/singerlist/ArtistView.qml" line="55"/>
         <source>%1 artists - %2 songs</source>
-        <translation>%1 artist - %2 låtar</translation>
+        <translation>%1 artister – %2 låtar</translation>
     </message>
 </context>
 <context>
@@ -779,7 +779,7 @@
     <message>
         <location filename="../src/music-player/musicbaseandsonglist/MusicBaselistview.qml" line="41"/>
         <source>Artists</source>
-        <translation>Artist</translation>
+        <translation>Artister</translation>
     </message>
     <message>
         <location filename="../src/music-player/musicbaseandsonglist/MusicBaselistview.qml" line="42"/>
@@ -901,7 +901,7 @@
     <message>
         <location filename="../src/music-player/main.cpp" line="139"/>
         <source>Music is a local music player with beautiful design and simple functions.</source>
-        <translation>Music är en lokal musikspelare med tilltalande design och enkla funktioner.</translation>
+        <translation>Deepin Music är en lokal musikspelare med tilltalande design och enkla funktioner.</translation>
     </message>
     <message>
         <location filename="../src/music-player/main.cpp" line="141"/>
@@ -929,7 +929,7 @@
     <message>
         <location filename="../src/music-player/dialogs/SearchResultDialog.qml" line="39"/>
         <source>Artists</source>
-        <translation>Artist</translation>
+        <translation>Artister</translation>
     </message>
     <message>
         <location filename="../src/music-player/dialogs/SearchResultDialog.qml" line="50"/>
@@ -1118,12 +1118,12 @@
     <message>
         <location filename="../src/music-player/util/shortcut.cpp" line="73"/>
         <source>Volume Up</source>
-        <translation>Volym Upp</translation>
+        <translation>Volym upp</translation>
     </message>
     <message>
         <location filename="../src/music-player/util/shortcut.cpp" line="74"/>
         <source>Volume Down</source>
-        <translation>Volym Ner</translation>
+        <translation>Volym ner</translation>
     </message>
     <message>
         <location filename="../src/music-player/util/shortcut.cpp" line="75"/>
@@ -1264,7 +1264,7 @@
     <message>
         <location filename="../src/music-player/allItems/SublistTitleButton.qml" line="64"/>
         <source>Play All</source>
-        <translation>Spela Alla</translation>
+        <translation>Spela alla</translation>
     </message>
 </context>
 <context>
@@ -1272,7 +1272,7 @@
     <message>
         <location filename="../src/music-player/allItems/ToolButtonItem.qml" line="59"/>
         <source>Play All</source>
-        <translation>Spela Alla</translation>
+        <translation>Spela alla</translation>
     </message>
 </context>
 <context>
@@ -1374,7 +1374,7 @@
     <message>
         <location filename="../src/music-player/mainwindow/WindowTitlebar.qml" line="89"/>
         <source>Music is a local music player with beautiful design and simple functions.</source>
-        <translation>Music är en lokal musikspelare med tilltalande design och enkla funktioner.</translation>
+        <translation>Deepin Music är en lokal musikspelare med tilltalande design och enkla funktioner.</translation>
     </message>
     <message>
         <location filename="../src/music-player/mainwindow/WindowTitlebar.qml" line="90"/>
