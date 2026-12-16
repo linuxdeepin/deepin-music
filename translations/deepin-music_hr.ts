@@ -11,7 +11,7 @@
     <message>
         <location filename="../src/music-player/mainFrame/addmusicwidget.cpp" line="65"/>
         <source>Or drag music files here</source>
-        <translation type="unfinished"></translation>
+        <translation>Ili povucite glazbene datoteke ovamo</translation>
     </message>
 </context>
 <context>
@@ -52,7 +52,7 @@
     <message>
         <location filename="../src/music-player/widget/closeconfirmdialog.cpp" line="36"/>
         <source>Minimize to system tray</source>
-        <translation type="unfinished"></translation>
+        <translation>Smanjite na sistemsku traku</translation>
     </message>
     <message>
         <location filename="../src/music-player/widget/closeconfirmdialog.cpp" line="46"/>
@@ -127,7 +127,7 @@
     <message>
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="259"/>
         <source>Monophony</source>
-        <translation type="unfinished"></translation>
+        <translation>Monofonija</translation>
     </message>
     <message>
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="260"/>
@@ -167,7 +167,7 @@
     <message>
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="267"/>
         <source>Hall</source>
-        <translation type="unfinished"></translation>
+        <translation>Hall</translation>
     </message>
     <message>
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="268"/>
@@ -212,7 +212,7 @@
     <message>
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="276"/>
         <source>Techno</source>
-        <translation type="unfinished"></translation>
+        <translation>Techno</translation>
     </message>
     <message>
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="55"/>
@@ -223,13 +223,13 @@
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="63"/>
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="399"/>
         <source>ON</source>
-        <translation type="unfinished"></translation>
+        <translation>UKLJUČENO</translation>
     </message>
     <message>
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="65"/>
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="397"/>
         <source>OFF</source>
-        <translation type="unfinished"></translation>
+        <translation>ISKLJUČENO</translation>
     </message>
     <message>
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="86"/>
@@ -295,17 +295,17 @@
     <message>
         <location filename="../src/music-player/mainFrame/footerwidget.cpp" line="319"/>
         <source>Play Queue</source>
-        <translation type="unfinished"></translation>
+        <translation>Izvrši redoslijed</translation>
     </message>
     <message>
         <location filename="../src/music-player/mainFrame/footerwidget.cpp" line="459"/>
         <source>List Loop</source>
-        <translation type="unfinished"></translation>
+        <translation>Ponavljanje popisa</translation>
     </message>
     <message>
         <location filename="../src/music-player/mainFrame/footerwidget.cpp" line="462"/>
         <source>Single Loop</source>
-        <translation type="unfinished"></translation>
+        <translation>Ponavljanje jedne</translation>
     </message>
     <message>
         <location filename="../src/music-player/mainFrame/footerwidget.cpp" line="465"/>
@@ -335,7 +335,7 @@
         <location filename="../src/music-player/mainFrame/importwidget.cpp" line="83"/>
         <location filename="../src/music-player/mainFrame/importwidget.cpp" line="220"/>
         <source>%1 music directory or drag music files here</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 mapa glazbe ili povucite glazbene datoteke ovamo</translation>
     </message>
     <message>
         <location filename="../src/music-player/mainFrame/importwidget.cpp" line="196"/>
@@ -447,7 +447,7 @@
     <message>
         <location filename="../src/music-player/mainFrame/mainframe.cpp" line="80"/>
         <source>Music is a local music player with beautiful design and simple functions.</source>
-        <translation type="unfinished"></translation>
+        <translation>Muzyka je lokalni reproducator glazbe s prekrasnim dizajnom i jednostavnim funkcijama.</translation>
     </message>
     <message>
         <location filename="../src/music-player/mainFrame/mainframe.cpp" line="115"/>
@@ -507,7 +507,7 @@
     <message>
         <location filename="../src/music-player/mainFrame/mainframe.cpp" line="640"/>
         <source>Unsupported audio codec</source>
-        <translation type="unfinished"></translation>
+        <translation>Nepodržani audio kodek</translation>
     </message>
     <message>
         <location filename="../src/music-player/mainFrame/mainframe.cpp" line="805"/>
@@ -753,7 +753,7 @@
     <message>
         <location filename="../src/music-player/listView/musicBaseAndSongList/musicsonglistview.cpp" line="587"/>
         <source>Play failed, as the CD has been removed</source>
-        <translation type="unfinished"></translation>
+        <translation>Reprodukcija nije uspjela jer je CD uklonjen</translation>
     </message>
     <message>
         <location filename="../src/music-player/listView/musicBaseAndSongList/musicsonglistview.cpp" line="594"/>
@@ -784,7 +784,7 @@
         <location filename="../src/music-player/listView/musicInfoList/playlistview.cpp" line="1300"/>
         <location filename="../src/music-player/listView/musicInfoList/playlistview.cpp" line="1872"/>
         <source>Play queue</source>
-        <translation type="unfinished"></translation>
+        <translation>Izvođenje reda</translation>
     </message>
     <message>
         <location filename="../src/music-player/listView/musicInfoList/playlistview.cpp" line="1303"/>
@@ -827,18 +827,18 @@
         <location filename="../src/music-player/listView/musicInfoList/playlistview.cpp" line="1351"/>
         <location filename="../src/music-player/listView/musicInfoList/playlistview.cpp" line="1417"/>
         <source>Add to</source>
-        <translation type="unfinished"></translation>
+        <translation>Dodajte u</translation>
     </message>
     <message>
         <location filename="../src/music-player/listView/musicInfoList/playlistview.cpp" line="1307"/>
         <source>Create new playlist</source>
-        <translation type="unfinished"></translation>
+        <translation>Napravi novu listu izvođenja</translation>
     </message>
     <message>
         <location filename="../src/music-player/listView/musicInfoList/playlistview.cpp" line="1355"/>
         <location filename="../src/music-player/listView/musicInfoList/playlistview.cpp" line="1419"/>
         <source>Remove from play queue</source>
-        <translation type="unfinished"></translation>
+        <translation>Uključite iz reda izvođenja</translation>
     </message>
     <message>
         <location filename="../src/music-player/listView/musicInfoList/playlistview.cpp" line="1357"/>
@@ -902,7 +902,7 @@
     <message>
         <location filename="../src/music-player/listView/musicInfoList/playlistview.cpp" line="1182"/>
         <source>The song files contained will also be deleted</source>
-        <translation type="unfinished"></translation>
+        <translation>Datoteke pjesama koje sadrže također će biti obrisane</translation>
     </message>
 </context>
 <context>
@@ -910,7 +910,7 @@
     <message>
         <location filename="../src/music-player/widget/playqueuewidget.cpp" line="54"/>
         <source>Play Queue</source>
-        <translation type="unfinished"></translation>
+        <translation>Izvrši redoslijed</translation>
     </message>
     <message>
         <location filename="../src/music-player/widget/playqueuewidget.cpp" line="66"/>
@@ -948,7 +948,7 @@
     <message>
         <location filename="../src/music-player/widget/settingsdialog.cpp" line="10"/>
         <source>Minimize to system tray</source>
-        <translation type="unfinished"></translation>
+        <translation>Smanjite na sistemsku traku</translation>
     </message>
     <message>
         <location filename="../src/music-player/widget/settingsdialog.cpp" line="11"/>
@@ -968,7 +968,7 @@
     <message>
         <location filename="../src/music-player/widget/settingsdialog.cpp" line="14"/>
         <source>Enable fade in/out</source>
-        <translation type="unfinished"></translation>
+        <translation>Omogući prelazak u/iz</translation>
     </message>
     <message>
         <location filename="../src/music-player/widget/settingsdialog.cpp" line="15"/>
@@ -1033,7 +1033,7 @@
     <message>
         <location filename="../src/music-player/ac-desktop-define.h" line="57"/>
         <source>CloseConfirmDialog</source>
-        <translation type="unfinished"></translation>
+        <translation>CloseConfirmDialog</translation>
     </message>
 </context>
 <context>
@@ -1132,7 +1132,7 @@
     <message>
         <location filename="../src/music-player/core/util/shortcut.cpp" line="35"/>
         <source>Unfavorite</source>
-        <translation type="unfinished"></translation>
+        <translation>Ukloni iz omiljenih</translation>
     </message>
     <message>
         <location filename="../src/music-player/core/util/shortcut.cpp" line="36"/>
@@ -1227,7 +1227,7 @@
     <message>
         <location filename="../src/libmusic-plugin/voiceplugin.cpp" line="99"/>
         <source>解析json文件错误！</source>
-        <translation type="unfinished"></translation>
+        <translation>Pogreška pri analizi JSON datoteke!</translation>
     </message>
 </context>
 </TS>

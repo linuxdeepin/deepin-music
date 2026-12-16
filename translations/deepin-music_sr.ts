@@ -507,7 +507,7 @@
     <message>
         <location filename="../src/music-player/mainFrame/mainframe.cpp" line="640"/>
         <source>Unsupported audio codec</source>
-        <translation type="unfinished"></translation>
+        <translation>Неподржани аудио кодек</translation>
     </message>
     <message>
         <location filename="../src/music-player/mainFrame/mainframe.cpp" line="805"/>
@@ -827,12 +827,12 @@
         <location filename="../src/music-player/listView/musicInfoList/playlistview.cpp" line="1351"/>
         <location filename="../src/music-player/listView/musicInfoList/playlistview.cpp" line="1417"/>
         <source>Add to</source>
-        <translation type="unfinished"></translation>
+        <translation>Додај у</translation>
     </message>
     <message>
         <location filename="../src/music-player/listView/musicInfoList/playlistview.cpp" line="1307"/>
         <source>Create new playlist</source>
-        <translation type="unfinished"></translation>
+        <translation>Направи нову плейлисту</translation>
     </message>
     <message>
         <location filename="../src/music-player/listView/musicInfoList/playlistview.cpp" line="1355"/>
@@ -1033,7 +1033,7 @@
     <message>
         <location filename="../src/music-player/ac-desktop-define.h" line="57"/>
         <source>CloseConfirmDialog</source>
-        <translation type="unfinished"></translation>
+        <translation>CloseConfirmDialog</translation>
     </message>
 </context>
 <context>
@@ -1227,7 +1227,7 @@
     <message>
         <location filename="../src/libmusic-plugin/voiceplugin.cpp" line="99"/>
         <source>解析json文件错误！</source>
-        <translation type="unfinished"></translation>
+        <translation>Грешка при рашчлањивању JSON датотеке!</translation>
     </message>
 </context>
 </TS>

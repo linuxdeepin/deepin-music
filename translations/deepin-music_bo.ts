@@ -507,7 +507,7 @@
     <message>
         <location filename="../src/music-player/mainFrame/mainframe.cpp" line="640"/>
         <source>Unsupported audio codec</source>
-        <translation type="unfinished"></translation>
+        <translation>རྒྱབ་སྐྱོར་མེད་པའི་སྒྲའི་ཨང་རྟགས།</translation>
     </message>
     <message>
         <location filename="../src/music-player/mainFrame/mainframe.cpp" line="805"/>
@@ -1033,7 +1033,7 @@
     <message>
         <location filename="../src/music-player/ac-desktop-define.h" line="57"/>
         <source>CloseConfirmDialog</source>
-        <translation type="unfinished"></translation>
+        <translation>CloseConfirmDialog</translation>
     </message>
 </context>
 <context>
@@ -1227,7 +1227,7 @@
     <message>
         <location filename="../src/libmusic-plugin/voiceplugin.cpp" line="99"/>
         <source>解析json文件错误！</source>
-        <translation type="unfinished"></translation>
+        <translation>JSON ཡིག་ཆ་དབྱེ་ཞིབ་ནོར་འཁྲུལ།</translation>
     </message>
 </context>
 </TS>

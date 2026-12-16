@@ -502,7 +502,7 @@
     <message>
         <location filename="../src/music-player/mainFrame/mainframe.cpp" line="590"/>
         <source>A disc is connected</source>
-        <translation type="unfinished"></translation>
+        <translation>Eine Disc ist angeschlossen</translation>
     </message>
     <message>
         <location filename="../src/music-player/mainFrame/mainframe.cpp" line="640"/>
@@ -1033,7 +1033,7 @@
     <message>
         <location filename="../src/music-player/ac-desktop-define.h" line="57"/>
         <source>CloseConfirmDialog</source>
-        <translation type="unfinished"></translation>
+        <translation>CloseConfirmDialog</translation>
     </message>
 </context>
 <context>
@@ -1227,7 +1227,7 @@
     <message>
         <location filename="../src/libmusic-plugin/voiceplugin.cpp" line="99"/>
         <source>解析json文件错误！</source>
-        <translation type="unfinished"></translation>
+        <translation>Fehler beim Analysieren der JSON-Datei!</translation>
     </message>
 </context>
 </TS>
