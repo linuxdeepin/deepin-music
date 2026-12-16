@@ -11,7 +11,7 @@
     <message>
         <location filename="../src/music-player/mainFrame/addmusicwidget.cpp" line="65"/>
         <source>Or drag music files here</source>
-        <translation type="unfinished"></translation>
+        <translation>أو اسحب ملفات الموسيقى إلى هنا</translation>
     </message>
 </context>
 <context>
@@ -62,7 +62,7 @@
     <message>
         <location filename="../src/music-player/widget/closeconfirmdialog.cpp" line="54"/>
         <source>Please choose your action</source>
-        <translation type="unfinished"></translation>
+        <translation>يرجى اختيار إجراءك</translation>
     </message>
     <message>
         <location filename="../src/music-player/widget/closeconfirmdialog.cpp" line="67"/>
@@ -127,7 +127,7 @@
     <message>
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="259"/>
         <source>Monophony</source>
-        <translation type="unfinished"></translation>
+        <translation>مُونوфонية</translation>
     </message>
     <message>
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="260"/>
@@ -167,7 +167,7 @@
     <message>
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="267"/>
         <source>Hall</source>
-        <translation type="unfinished"></translation>
+        <translation>الصالة</translation>
     </message>
     <message>
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="268"/>
@@ -223,13 +223,13 @@
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="63"/>
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="399"/>
         <source>ON</source>
-        <translation type="unfinished"></translation>
+        <translation>تشغيل</translation>
     </message>
     <message>
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="65"/>
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="397"/>
         <source>OFF</source>
-        <translation type="unfinished"></translation>
+        <translation>إيقاف</translation>
     </message>
     <message>
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="86"/>
@@ -239,7 +239,7 @@
     <message>
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="115"/>
         <source>Preamplifier</source>
-        <translation type="unfinished"></translation>
+        <translation>المُضخّم التمهيدي</translation>
     </message>
     <message>
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="162"/>
@@ -250,7 +250,7 @@
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="289"/>
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="290"/>
         <source>Sound Effects Saved</source>
-        <translation type="unfinished"></translation>
+        <translation>تم حفظ المؤثرات الصوتية</translation>
     </message>
 </context>
 <context>
@@ -457,7 +457,7 @@
     <message>
         <location filename="../src/music-player/mainFrame/mainframe.cpp" line="116"/>
         <source>Select All</source>
-        <translation type="unfinished"></translation>
+        <translation>اختر الكل</translation>
     </message>
     <message>
         <location filename="../src/music-player/mainFrame/mainframe.cpp" line="117"/>
@@ -502,12 +502,12 @@
     <message>
         <location filename="../src/music-player/mainFrame/mainframe.cpp" line="590"/>
         <source>A disc is connected</source>
-        <translation type="unfinished"></translation>
+        <translation>تم توصيل محرك أقراص</translation>
     </message>
     <message>
         <location filename="../src/music-player/mainFrame/mainframe.cpp" line="640"/>
         <source>Unsupported audio codec</source>
-        <translation type="unfinished"></translation>
+        <translation>ترميز صوتي غير مدعوم</translation>
     </message>
     <message>
         <location filename="../src/music-player/mainFrame/mainframe.cpp" line="805"/>
@@ -640,7 +640,7 @@
     <message>
         <location filename="../src/music-player/mainFrame/musiclistdatawidget.cpp" line="259"/>
         <source>CD playlist</source>
-        <translation type="unfinished"></translation>
+        <translation>قائمة قرص MD</translation>
     </message>
     <message>
         <location filename="../src/music-player/mainFrame/musiclistdatawidget.cpp" line="882"/>
@@ -694,7 +694,7 @@
     <message>
         <location filename="../src/music-player/widget/lrc/musiclyricwidget.cpp" line="65"/>
         <source>No lyrics yet</source>
-        <translation type="unfinished"></translation>
+        <translation>لا توجد كلمات بعد</translation>
     </message>
 </context>
 <context>
@@ -733,7 +733,7 @@
     <message>
         <location filename="../src/music-player/listView/musicBaseAndSongList/musicsonglistview.cpp" line="299"/>
         <source>CD playlist</source>
-        <translation type="unfinished"></translation>
+        <translation>قائمة قرص MD</translation>
     </message>
     <message>
         <location filename="../src/music-player/listView/musicBaseAndSongList/musicsonglistview.cpp" line="329"/>
@@ -748,12 +748,12 @@
     <message>
         <location filename="../src/music-player/listView/musicBaseAndSongList/musicsonglistview.cpp" line="583"/>
         <source>The CD has been removed</source>
-        <translation type="unfinished"></translation>
+        <translation>تم إزالة القرص المدمج</translation>
     </message>
     <message>
         <location filename="../src/music-player/listView/musicBaseAndSongList/musicsonglistview.cpp" line="587"/>
         <source>Play failed, as the CD has been removed</source>
-        <translation type="unfinished"></translation>
+        <translation>فشل التشغيل لأن القرص المضغوط تمت إزالته</translation>
     </message>
     <message>
         <location filename="../src/music-player/listView/musicBaseAndSongList/musicsonglistview.cpp" line="594"/>
@@ -827,18 +827,18 @@
         <location filename="../src/music-player/listView/musicInfoList/playlistview.cpp" line="1351"/>
         <location filename="../src/music-player/listView/musicInfoList/playlistview.cpp" line="1417"/>
         <source>Add to</source>
-        <translation type="unfinished"></translation>
+        <translation>أضف إلى</translation>
     </message>
     <message>
         <location filename="../src/music-player/listView/musicInfoList/playlistview.cpp" line="1307"/>
         <source>Create new playlist</source>
-        <translation type="unfinished"></translation>
+        <translation>إنشاء قائمة تشغيل جديدة</translation>
     </message>
     <message>
         <location filename="../src/music-player/listView/musicInfoList/playlistview.cpp" line="1355"/>
         <location filename="../src/music-player/listView/musicInfoList/playlistview.cpp" line="1419"/>
         <source>Remove from play queue</source>
-        <translation type="unfinished"></translation>
+        <translation>إزالة من قائمة التشغيل</translation>
     </message>
     <message>
         <location filename="../src/music-player/listView/musicInfoList/playlistview.cpp" line="1357"/>
@@ -958,7 +958,7 @@
     <message>
         <location filename="../src/music-player/widget/settingsdialog.cpp" line="12"/>
         <source>Ask me always</source>
-        <translation type="unfinished"></translation>
+        <translation>اسألني دائمًا</translation>
     </message>
     <message>
         <location filename="../src/music-player/widget/settingsdialog.cpp" line="13"/>
@@ -1033,7 +1033,7 @@
     <message>
         <location filename="../src/music-player/ac-desktop-define.h" line="57"/>
         <source>CloseConfirmDialog</source>
-        <translation type="unfinished"></translation>
+        <translation>CloseConfirmDialog</translation>
     </message>
 </context>
 <context>
@@ -1227,7 +1227,7 @@
     <message>
         <location filename="../src/libmusic-plugin/voiceplugin.cpp" line="99"/>
         <source>解析json文件错误！</source>
-        <translation type="unfinished"></translation>
+        <translation>خطأ في تحليل ملف JSON!</translation>
     </message>
 </context>
 </TS>

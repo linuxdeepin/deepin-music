@@ -1034,7 +1034,7 @@ Localizzazione italiana a cura di Massimo A. Carofano</translation>
     <message>
         <location filename="../src/music-player/ac-desktop-define.h" line="57"/>
         <source>CloseConfirmDialog</source>
-        <translation type="unfinished"></translation>
+        <translation>CloseConfirmDialog</translation>
     </message>
 </context>
 <context>
@@ -1228,7 +1228,7 @@ Localizzazione italiana a cura di Massimo A. Carofano</translation>
     <message>
         <location filename="../src/libmusic-plugin/voiceplugin.cpp" line="99"/>
         <source>解析json文件错误！</source>
-        <translation type="unfinished"></translation>
+        <translation>Errore durante l'analisi del file JSON!</translation>
     </message>
 </context>
 </TS>

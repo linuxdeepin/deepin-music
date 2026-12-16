@@ -127,7 +127,7 @@
     <message>
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="259"/>
         <source>Monophony</source>
-        <translation type="unfinished"></translation>
+        <translation>단일음향</translation>
     </message>
     <message>
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="260"/>
@@ -167,7 +167,7 @@
     <message>
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="267"/>
         <source>Hall</source>
-        <translation type="unfinished"></translation>
+        <translation>홀</translation>
     </message>
     <message>
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="268"/>
@@ -212,7 +212,7 @@
     <message>
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="276"/>
         <source>Techno</source>
-        <translation type="unfinished"></translation>
+        <translation>테크노</translation>
     </message>
     <message>
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="55"/>
@@ -223,13 +223,13 @@
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="63"/>
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="399"/>
         <source>ON</source>
-        <translation type="unfinished"></translation>
+        <translation>켜기</translation>
     </message>
     <message>
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="65"/>
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="397"/>
         <source>OFF</source>
-        <translation type="unfinished"></translation>
+        <translation>끄기</translation>
     </message>
     <message>
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="86"/>
@@ -239,7 +239,7 @@
     <message>
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="115"/>
         <source>Preamplifier</source>
-        <translation type="unfinished"></translation>
+        <translation>프리 증폭기</translation>
     </message>
     <message>
         <location filename="../src/music-player/widget/dequalizerdialog.cpp" line="162"/>
@@ -507,7 +507,7 @@
     <message>
         <location filename="../src/music-player/mainFrame/mainframe.cpp" line="640"/>
         <source>Unsupported audio codec</source>
-        <translation type="unfinished"></translation>
+        <translation>지원되지 않는 오디오 코덱</translation>
     </message>
     <message>
         <location filename="../src/music-player/mainFrame/mainframe.cpp" line="805"/>
@@ -640,7 +640,7 @@
     <message>
         <location filename="../src/music-player/mainFrame/musiclistdatawidget.cpp" line="259"/>
         <source>CD playlist</source>
-        <translation type="unfinished"></translation>
+        <translation>CD 플레이리스트</translation>
     </message>
     <message>
         <location filename="../src/music-player/mainFrame/musiclistdatawidget.cpp" line="882"/>
@@ -733,7 +733,7 @@
     <message>
         <location filename="../src/music-player/listView/musicBaseAndSongList/musicsonglistview.cpp" line="299"/>
         <source>CD playlist</source>
-        <translation type="unfinished"></translation>
+        <translation>CD 플레이리스트</translation>
     </message>
     <message>
         <location filename="../src/music-player/listView/musicBaseAndSongList/musicsonglistview.cpp" line="329"/>
@@ -827,7 +827,7 @@
         <location filename="../src/music-player/listView/musicInfoList/playlistview.cpp" line="1351"/>
         <location filename="../src/music-player/listView/musicInfoList/playlistview.cpp" line="1417"/>
         <source>Add to</source>
-        <translation type="unfinished"></translation>
+        <translation>추가</translation>
     </message>
     <message>
         <location filename="../src/music-player/listView/musicInfoList/playlistview.cpp" line="1307"/>
@@ -1033,7 +1033,7 @@
     <message>
         <location filename="../src/music-player/ac-desktop-define.h" line="57"/>
         <source>CloseConfirmDialog</source>
-        <translation type="unfinished"></translation>
+        <translation>CloseConfirmDialog</translation>
     </message>
 </context>
 <context>
@@ -1227,7 +1227,7 @@
     <message>
         <location filename="../src/libmusic-plugin/voiceplugin.cpp" line="99"/>
         <source>解析json文件错误！</source>
-        <translation type="unfinished"></translation>
+        <translation>JSON 파일 구문 분석 오류!</translation>
     </message>
 </context>
 </TS>

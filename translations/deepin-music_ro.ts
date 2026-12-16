@@ -11,7 +11,7 @@
     <message>
         <location filename="../src/music-player/mainFrame/addmusicwidget.cpp" line="65"/>
         <source>Or drag music files here</source>
-        <translation type="unfinished"></translation>
+        <translation>Sau trage fișierele muzicale aici</translation>
     </message>
 </context>
 <context>
@@ -457,7 +457,7 @@
     <message>
         <location filename="../src/music-player/mainFrame/mainframe.cpp" line="116"/>
         <source>Select All</source>
-        <translation type="unfinished"></translation>
+        <translation>Selectează tot</translation>
     </message>
     <message>
         <location filename="../src/music-player/mainFrame/mainframe.cpp" line="117"/>
@@ -502,12 +502,12 @@
     <message>
         <location filename="../src/music-player/mainFrame/mainframe.cpp" line="590"/>
         <source>A disc is connected</source>
-        <translation type="unfinished"></translation>
+        <translation>Un disc este conectat</translation>
     </message>
     <message>
         <location filename="../src/music-player/mainFrame/mainframe.cpp" line="640"/>
         <source>Unsupported audio codec</source>
-        <translation type="unfinished"></translation>
+        <translation>Codec audio nesuportat</translation>
     </message>
     <message>
         <location filename="../src/music-player/mainFrame/mainframe.cpp" line="805"/>
@@ -640,7 +640,7 @@
     <message>
         <location filename="../src/music-player/mainFrame/musiclistdatawidget.cpp" line="259"/>
         <source>CD playlist</source>
-        <translation type="unfinished"></translation>
+        <translation>Playlist CD</translation>
     </message>
     <message>
         <location filename="../src/music-player/mainFrame/musiclistdatawidget.cpp" line="882"/>
@@ -733,7 +733,7 @@
     <message>
         <location filename="../src/music-player/listView/musicBaseAndSongList/musicsonglistview.cpp" line="299"/>
         <source>CD playlist</source>
-        <translation type="unfinished"></translation>
+        <translation>Playlist CD</translation>
     </message>
     <message>
         <location filename="../src/music-player/listView/musicBaseAndSongList/musicsonglistview.cpp" line="329"/>
@@ -748,12 +748,12 @@
     <message>
         <location filename="../src/music-player/listView/musicBaseAndSongList/musicsonglistview.cpp" line="583"/>
         <source>The CD has been removed</source>
-        <translation type="unfinished"></translation>
+        <translation>CD-ul a fost scos</translation>
     </message>
     <message>
         <location filename="../src/music-player/listView/musicBaseAndSongList/musicsonglistview.cpp" line="587"/>
         <source>Play failed, as the CD has been removed</source>
-        <translation type="unfinished"></translation>
+        <translation>Redarea a eșuat, deoarece CD-ul a fost scos</translation>
     </message>
     <message>
         <location filename="../src/music-player/listView/musicBaseAndSongList/musicsonglistview.cpp" line="594"/>
@@ -827,12 +827,12 @@
         <location filename="../src/music-player/listView/musicInfoList/playlistview.cpp" line="1351"/>
         <location filename="../src/music-player/listView/musicInfoList/playlistview.cpp" line="1417"/>
         <source>Add to</source>
-        <translation type="unfinished"></translation>
+        <translation>Adaugă la</translation>
     </message>
     <message>
         <location filename="../src/music-player/listView/musicInfoList/playlistview.cpp" line="1307"/>
         <source>Create new playlist</source>
-        <translation type="unfinished"></translation>
+        <translation>Creeți o playlist nouă</translation>
     </message>
     <message>
         <location filename="../src/music-player/listView/musicInfoList/playlistview.cpp" line="1355"/>
@@ -892,7 +892,7 @@
     <message>
         <location filename="../src/music-player/listView/musicInfoList/playlistview.cpp" line="1174"/>
         <source>Are you sure you want to delete %1?</source>
-        <translation>Sigur doriți să ștergeți% 1?</translation>
+        <translation>Sigur doriți să ștergeți %1?</translation>
     </message>
     <message>
         <location filename="../src/music-player/listView/musicInfoList/playlistview.cpp" line="1181"/>
@@ -1033,7 +1033,7 @@
     <message>
         <location filename="../src/music-player/ac-desktop-define.h" line="57"/>
         <source>CloseConfirmDialog</source>
-        <translation type="unfinished"></translation>
+        <translation>CloseConfirmDialog</translation>
     </message>
 </context>
 <context>
@@ -1227,7 +1227,7 @@
     <message>
         <location filename="../src/libmusic-plugin/voiceplugin.cpp" line="99"/>
         <source>解析json文件错误！</source>
-        <translation type="unfinished"></translation>
+        <translation>Eroare la analizarea fișierului JSON!</translation>
     </message>
 </context>
 </TS>
