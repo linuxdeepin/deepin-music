@@ -2907,17 +2907,22 @@ void DataManager::initPlaylist()
         qCCritical(dmMusic) << "Failed to open database:" << m_data->m_database.lastError();
     } else {
         qCDebug(dmMusic) << "Successfully opened database";
-        // WAL: commits append to a log instead of rewriting pages + journal;
-        // synchronous=NORMAL is crash-safe under WAL (only the last commit may be
-        // lost on power failure), and temp tables/indices stay in RAM.
+        // WAL: commits append to a log instead of rewriting pages + journal.
         QSqlQuery pragma(m_data->m_database);
-        for (const char *stmt : {"PRAGMA journal_mode=WAL",
-                                 "PRAGMA synchronous=NORMAL",
-                                 "PRAGMA temp_store=MEMORY",
-                                 "PRAGMA cache_size=-8000"}) {
-            if (!pragma.exec(QLatin1String(stmt)))
-                qCWarning(dmMusic) << "Failed to apply" << stmt << pragma.lastError();
-        }
+        QString journalMode;
+        if (pragma.exec(QStringLiteral("PRAGMA journal_mode=WAL")) && pragma.next())
+            journalMode = pragma.value(0).toString().toLower();
+        else
+            qCWarning(dmMusic) << "Failed to enable WAL journal mode:" << pragma.lastError();
+        pragma.finish();
+        // Under WAL, synchronous=NORMAL keeps the database consistent, but
+        // transactions committed since the last checkpoint may roll back after
+        // a power loss or OS crash. Without WAL keep SQLite's default (FULL).
+        if (journalMode == QLatin1String("wal")
+                && !pragma.exec(QStringLiteral("PRAGMA synchronous=NORMAL")))
+            qCWarning(dmMusic) << "Failed to set synchronous=NORMAL:" << pragma.lastError();
+        if (!pragma.exec(QStringLiteral("PRAGMA cache_size=-8000")))
+            qCWarning(dmMusic) << "Failed to set cache_size:" << pragma.lastError();
     }
 
     QSqlQuery query(m_data->m_database);
