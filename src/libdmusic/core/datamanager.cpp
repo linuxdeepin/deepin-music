@@ -339,6 +339,15 @@ private:
     QHash<QString, int>               m_albumNameIndex;   // album name -> m_allAlbums index
     QList<DMusic::ArtistInfo>         m_allArtists;
     QHash<QString, int>               m_artistNameIndex;  // artist name -> m_allArtists index
+    // Derived-data cache: every mutation of tracks/playlists bumps m_stateVersion;
+    // album/artist lists are rebuilt only when their version is behind.
+    quint64                            m_stateVersion = 1;
+    quint64                            m_albumsVersion = 0;
+    quint64                            m_artistsVersion = 0;
+    quint64                            m_albumVariantVersion = 0;
+    quint64                            m_artistVariantVersion = 0;
+    QVariantList                       m_albumVariantCache;
+    QVariantList                       m_artistVariantCache;
     QList<DMusic::PlaylistInfo>       m_allPlaylist;
     QList<QString>                    m_searchMetas;
     QList<QString>                    m_searchArtists;
@@ -424,6 +433,11 @@ int DataManager::metaIndexFromHash(const QString &hash)
         return idx;
     }
     return -1;
+}
+
+void DataManager::invalidateDerivedData()
+{
+    ++m_data->m_stateVersion;
 }
 
 void DataManager::rebuildMetaHashIndex()
@@ -527,6 +541,7 @@ int DataManager::playlistIndexFromHash(const QString &hash)
 
 void DataManager::deleteMetaFromAllMetas(const QStringList &hashs)
 {
+    invalidateDerivedData();
     qCDebug(dmMusic) << "Deleting metas with hashes:" << hashs;
     QStringList allHashs = hashs;
     for (int i = m_data->m_allMetas.size() - 1; i >= 0; --i) {
@@ -546,6 +561,7 @@ void DataManager::deleteMetaFromAllMetas(const QStringList &hashs)
 
 void DataManager::addMetaToAlbum(const MediaMeta &meta)
 {
+    invalidateDerivedData();
     qCDebug(dmMusic) << "Adding meta to album:" << meta.album << "artist:" << meta.artist;
     const int albumIndex = albumIndexFromName(meta.album);
     if (albumIndex >= 0) {
@@ -572,6 +588,7 @@ void DataManager::addMetaToAlbum(const MediaMeta &meta)
 
 void DataManager::deleteMetaFromAlbum(const QString &metaHash, const QString &name)
 {
+    invalidateDerivedData();
     qCDebug(dmMusic) << "Deleting meta" << metaHash << "from album:" << name;
     for (int i = 0; i < m_data->m_allAlbums.size(); ++i) {
         if (m_data->m_allAlbums[i].name == name) {
@@ -588,6 +605,7 @@ void DataManager::deleteMetaFromAlbum(const QString &metaHash, const QString &na
 
 void DataManager::addMetaToArtist(const MediaMeta &meta)
 {
+    invalidateDerivedData();
     qCDebug(dmMusic) << "Adding meta to artist:" << meta.artist;
     const int artistIndex = artistIndexFromName(meta.artist);
     if (artistIndex >= 0) {
@@ -613,6 +631,7 @@ void DataManager::addMetaToArtist(const MediaMeta &meta)
 
 void DataManager::deleteMetaFromArtist(const QString &metaHash, const QString &name)
 {
+    invalidateDerivedData();
     qCDebug(dmMusic) << "Deleting meta" << metaHash << "from artist:" << name;
     for (int i = 0; i < m_data->m_allArtists.size(); ++i) {
         if (m_data->m_allArtists[i].name == name) {
@@ -650,6 +669,7 @@ int DataManager::allMusicCountDB()
 
 bool DataManager::loadCurrentMetasDB()
 {
+    invalidateDerivedData();
     qCDebug(dmMusic) << "Loading current playlist metas from database";
     int index = playlistIndexFromHash(m_data->m_currentHash);
     if (index < 0 || index >= m_data->m_allPlaylist.size()) {
@@ -747,6 +767,7 @@ bool DataManager::loadCurrentMetasDB()
 
 bool DataManager::loadMetasDB()
 {
+    invalidateDerivedData();
     qCDebug(dmMusic) << "Loading all metas from database";
     QString queryString("SELECT hash, localpath, title, artist, album, "
                         "filetype, track, offset, length, size, "
@@ -818,6 +839,7 @@ bool DataManager::loadMetasDB()
 
 bool DataManager::loadPlaylistDB()
 {
+    invalidateDerivedData();
     qCDebug(dmMusic) << "Loading playlists from database";
     QSqlQuery query(m_data->m_database);
     bool isPrepare = query.prepare("SELECT uuid, displayname, icon, readonly, hide, "
@@ -851,6 +873,7 @@ bool DataManager::loadPlaylistDB()
 
 bool DataManager::loadPlaylistMetasDB()
 {
+    invalidateDerivedData();
     qCDebug(dmMusic) << "Loading playlist metas from database";
     QSqlQuery query(m_data->m_database);
     // 加载数据
@@ -1387,6 +1410,8 @@ QVariantList DataManager::customPlaylistVariantList()
 QList<AlbumInfo> DataManager::allAlbumInfos()
 {
     qCDebug(dmMusic) << "Getting all album infos";
+    if (m_data->m_albumsVersion == m_data->m_stateVersion)
+        return m_data->m_allAlbums;  // nothing changed since the last rebuild
     m_data->m_allAlbums.clear();
     m_data->m_albumNameIndex.clear();
     for (MediaMeta &meta : getPlaylistMetas()) {
@@ -1421,16 +1446,23 @@ QList<AlbumInfo> DataManager::allAlbumInfos()
     }
 
     qCDebug(dmMusic) << "Retrieved" << m_data->m_allAlbums.size() << "albums";
+    m_data->m_albumsVersion = m_data->m_stateVersion;
     return m_data->m_allAlbums;
 }
 
 QVariantList DataManager::allAlbumVariantList()
 {
     qCDebug(dmMusic) << "Getting all album variant list";
+    const QList<AlbumInfo> infos = allAlbumInfos();  // refreshes the album cache if stale
+    if (m_data->m_albumVariantVersion == m_data->m_stateVersion)
+        return m_data->m_albumVariantCache;
     QVariantList allList;
-    for (AlbumInfo info : allAlbumInfos()) {
+    allList.reserve(infos.size());
+    for (const AlbumInfo &info : infos) {
         allList.append(Utils::albumToVariantMap(info));
     }
+    m_data->m_albumVariantCache = allList;
+    m_data->m_albumVariantVersion = m_data->m_stateVersion;
     qCDebug(dmMusic) << "Retrieved" << allList.size() << "album variants";
     return allList;
 }
@@ -1438,6 +1470,8 @@ QVariantList DataManager::allAlbumVariantList()
 QList<ArtistInfo> DataManager::allArtistInfos()
 {
     qCDebug(dmMusic) << "Getting all artist infos";
+    if (m_data->m_artistsVersion == m_data->m_stateVersion)
+        return m_data->m_allArtists;  // nothing changed since the last rebuild
     m_data->m_allArtists.clear();
     m_data->m_artistNameIndex.clear();
     for (MediaMeta &meta : getPlaylistMetas()) {
@@ -1470,17 +1504,24 @@ QList<ArtistInfo> DataManager::allArtistInfos()
     }
 
     qCDebug(dmMusic) << "Retrieved" << m_data->m_allArtists.size() << "artists";
+    m_data->m_artistsVersion = m_data->m_stateVersion;
     return m_data->m_allArtists;
 }
 
 QVariantList DataManager::allArtistVariantList()
 {
     qCDebug(dmMusic) << "Getting all artist variant list";
+    const QList<ArtistInfo> infos = allArtistInfos();  // refreshes the artist cache if stale
+    if (m_data->m_artistVariantVersion == m_data->m_stateVersion)
+        return m_data->m_artistVariantCache;
     QVariantList allList;
-    for (ArtistInfo info : allArtistInfos()) {
+    allList.reserve(infos.size());
+    for (const ArtistInfo &info : infos) {
         allList.append(Utils::artistToVariantMap(info));
     }
-    qCDebug(dmMusic) << "Returning" << allList.size() << "artist variants";
+    m_data->m_artistVariantCache = allList;
+    m_data->m_artistVariantVersion = m_data->m_stateVersion;
+    qCDebug(dmMusic) << "Retrieved" << allList.size() << "artist variants";
     return allList;
 }
 
@@ -1526,6 +1567,7 @@ void DataManager::importMetas(const QStringList &urls, const QString &playlistHa
 void DataManager::addMetasToPlayList(const QList<QString> &metaHash,
                                      const QString &playlistHash, const bool &addToPlay)
 {
+    invalidateDerivedData();
     qCDebug(dmMusic) << "Adding" << metaHash.size() << "metas to playlist:" << playlistHash << "addToPlay:" << addToPlay;
     if (playlistHash.isEmpty() || metaHash.isEmpty()) {
         qCWarning(dmMusic) << "Invalid parameters: playlistHash or metaHash is empty";
@@ -1589,6 +1631,7 @@ void DataManager::addMetasToPlayList(const QList<QString> &metaHash,
 
 void DataManager::addMetasToPlayList(const QList<MediaMeta> &metas, const QString &playlistHash, const bool &addToPlay)
 {
+    invalidateDerivedData();
     qCDebug(dmMusic) << "Adding" << metas.size() << "metas to playlist:" << playlistHash << "addToPlay:" << addToPlay;
     if (playlistHash.isEmpty() || metas.isEmpty()) {
         qCWarning(dmMusic) << "Invalid parameters: playlistHash or metas is empty";
@@ -1650,6 +1693,7 @@ void DataManager::addMetasToPlayList(const QList<MediaMeta> &metas, const QStrin
 
 void DataManager::clearPlayList(const QString &playlistHash, const bool &addToPlay)
 {
+    invalidateDerivedData();
     qCDebug(dmMusic) << "Clearing playlist:" << playlistHash << "addToPlay:" << addToPlay;
     QString curHash = playlistHash.isEmpty() ? "play" : playlistHash;
     int index = playlistIndexFromHash(curHash);
@@ -1674,6 +1718,7 @@ void DataManager::clearPlayList(const QString &playlistHash, const bool &addToPl
 void DataManager::removeFromPlayList(const QStringList listToDel, const QString &playlistHash,
                                      bool delFlag)
 {
+    invalidateDerivedData();
     qCDebug(dmMusic) << "Removing" << listToDel.size() << "metas from playlist:" << playlistHash << "delFlag:" << delFlag;
     QString curHash = playlistHash.isEmpty() ? "play" : playlistHash;
     QStringList allHashs;
@@ -1740,6 +1785,7 @@ void DataManager::removeFromPlayList(const QStringList listToDel, const QString 
 
 bool DataManager::moveMetasPlayList(const QStringList &metaHashs, const QString &playlistHash, const QString &nextHash)
 {
+    invalidateDerivedData();
     qCDebug(dmMusic) << "Moving" << metaHashs.size() << "metas in playlist:" << playlistHash << "before:" << nextHash;
     if (playlistHash == "all" || playlistHash == "album" || playlistHash == "artist") {
         qCWarning(dmMusic) << "Cannot move metas in system playlists";
@@ -1814,6 +1860,7 @@ bool DataManager::isExistMeta()
 
 PlaylistInfo DataManager::addPlayList(const QString &name)
 {
+    invalidateDerivedData();
     qCDebug(dmMusic) << "Adding new playlist with name:" << name;
     QStringList existNames;
     for (PlaylistInfo &playlist : m_data->m_allPlaylist) {
@@ -2142,6 +2189,15 @@ void DataManager::sortPlaylist(const int &type, const QString &hash, bool signal
                 || (trackSortMetasChange && oldSortMetas != playlistMeta.sortMetas))) {
         m_data->m_dirty = true;
     }
+    // Track order of real playlists feeds album/artist grouping; for the
+    // album/artist views only a sort-type change alters the cached result.
+    // Search-result lists are not cache inputs.
+    const bool isDerivedView = playlistMeta.uuid == "album" || playlistMeta.uuid == "artist"
+                               || playlistMeta.uuid == "musicResult"
+                               || playlistMeta.uuid == "albumResult" || playlistMeta.uuid == "artistResult";
+    if (!isDerivedView
+            || ((playlistMeta.uuid == "album" || playlistMeta.uuid == "artist") && oldSortType != playlistMeta.sortType))
+        invalidateDerivedData();
     // sorting m_allAlbums/m_allArtists invalidates name->index; rebuild both
     rebuildAlbumNameIndex();
     rebuildArtistNameIndex();
@@ -2149,6 +2205,7 @@ void DataManager::sortPlaylist(const int &type, const QString &hash, bool signal
 
 bool DataManager::deletePlaylist(QString playlistHash)
 {
+    invalidateDerivedData();
     qCDebug(dmMusic) << "Deleting playlist:" << playlistHash;
     int index = playlistIndexFromHash(playlistHash);
     if (index < 0 || index >= m_data->m_allPlaylist.size()) {
@@ -2167,6 +2224,7 @@ bool DataManager::deletePlaylist(QString playlistHash)
 
 bool DataManager::renamePlaylist(const QString &name, const QString &playlistHash)
 {
+    invalidateDerivedData();
     qCDebug(dmMusic) << "Renaming playlist" << playlistHash << "to:" << name;
     int index = playlistIndexFromHash(playlistHash);
     if (index < 0 || index >= m_data->m_allPlaylist.size()) {
@@ -2191,6 +2249,7 @@ bool DataManager::renamePlaylist(const QString &name, const QString &playlistHas
 
 void DataManager::movePlaylist(const QString &hash, const QString &nextHash)
 {
+    invalidateDerivedData();
     qCDebug(dmMusic) << "Moving playlist" << hash << "before:" << nextHash;
     int index = playlistIndexFromHash(hash);
     if (index < 0 || index >= m_data->m_allPlaylist.size()) {
@@ -2236,6 +2295,7 @@ bool DataManager::isExistMeta(const QString &metaHash, const QString &playlistHa
 
 void DataManager::updateMetaCodec(const MediaMeta &meta)
 {
+    invalidateDerivedData();
     qCDebug(dmMusic) << "Updating meta codec for:" << meta.hash;
     int index = metaIndexFromHash(meta.hash);
     if (index < 0 || index >= m_data->m_allMetas.size()) {
@@ -2499,14 +2559,19 @@ QList<AlbumInfo> DataManager::searchedAlbumInfos()
 {
     qCDebug(dmMusic) << "Getting searched album infos, count:" << m_data->m_searchAlbums.size();
     QList<AlbumInfo> searchedInfos;
-    for (QString name : m_data->m_searchAlbums) {
-        for (const DMusic::AlbumInfo &album : allAlbumInfos()) {
-            if (!album.musicinfos.isEmpty() && album.name == name) {
-                searchedInfos.append(album);
-                qCDebug(dmMusic) << "Found album:" << album.name;
-                break;
-            }
-        }
+    if (m_data->m_searchAlbums.isEmpty())
+        return searchedInfos;
+    const QList<AlbumInfo> all = allAlbumInfos();
+    QHash<QString, int> byName;  // first non-empty entry per name, as the old linear scan found
+    byName.reserve(all.size());
+    for (int i = 0; i < all.size(); ++i) {
+        if (!all.at(i).musicinfos.isEmpty() && !byName.contains(all.at(i).name))
+            byName.insert(all.at(i).name, i);
+    }
+    for (const QString &name : std::as_const(m_data->m_searchAlbums)) {
+        auto it = byName.constFind(name);
+        if (it != byName.constEnd())
+            searchedInfos.append(all.at(it.value()));
     }
     return searchedInfos;
 }
@@ -2515,14 +2580,19 @@ QList<ArtistInfo> DataManager::searchedArtistInfos()
 {
     qCDebug(dmMusic) << "Getting searched artist infos, count:" << m_data->m_searchArtists.size();
     QList<ArtistInfo> searchedInfos;
-    for (QString name : m_data->m_searchArtists) {
-        for (const DMusic::ArtistInfo &artist : allArtistInfos()) {
-            if (!artist.musicinfos.isEmpty() && artist.name == name) {
-                searchedInfos.append(artist);
-                qCDebug(dmMusic) << "Found artist:" << artist.name;
-                break;
-            }
-        }
+    if (m_data->m_searchArtists.isEmpty())
+        return searchedInfos;
+    const QList<ArtistInfo> all = allArtistInfos();
+    QHash<QString, int> byName;  // first non-empty entry per name, as the old linear scan found
+    byName.reserve(all.size());
+    for (int i = 0; i < all.size(); ++i) {
+        if (!all.at(i).musicinfos.isEmpty() && !byName.contains(all.at(i).name))
+            byName.insert(all.at(i).name, i);
+    }
+    for (const QString &name : std::as_const(m_data->m_searchArtists)) {
+        auto it = byName.constFind(name);
+        if (it != byName.constEnd())
+            searchedInfos.append(all.at(it.value()));
     }
     return searchedInfos;
 }
@@ -2581,6 +2651,7 @@ void DataManager::setValueToSettings(const QString &key, const QVariant &value, 
 
 void DataManager::slotAddOneMeta(QStringList playlistHashs, MediaMeta meta)
 {
+    invalidateDerivedData();
     qCDebug(dmMusic) << "Adding meta" << meta.title << "to playlists:" << playlistHashs;
     MediaMeta curMeta = playlistHashs.contains("all") ? meta : metaFromHash(meta.hash);
     
@@ -2694,6 +2765,7 @@ void DataManager::removePendingMetaTasks(const QStringList &hashes)
 
 void DataManager::slotMetaAnalysisReady(DMusic::MediaMeta meta, quint64 generation)
 {
+    invalidateDerivedData();
     if (!m_data->m_mediaMetaWorker
             || !m_data->m_mediaMetaWorker->isCurrentGeneration(meta.hash, generation)) {
         return;
@@ -2758,6 +2830,7 @@ void DataManager::slotMetaBatchFinished()
 
 void DataManager::slotLazyLoadDatabase()
 {
+    invalidateDerivedData();
     qCDebug(dmMusic) << "Starting lazy load of database";
     loadMetasDB();
     loadPlaylistMetasDB();
