@@ -1905,6 +1905,7 @@ void DataManager::sortPlaylist(const int &type, const QString &hash, bool signal
                                       && playlistMeta.uuid != "album"
                                       && playlistMeta.uuid != "artist";
     const QStringList oldSortMetas = trackSortMetasChange ? playlistMeta.sortMetas : QStringList();
+    bool emitSortChanged = false;  // emitted at the end, once caches are consistent
     if (signalFlag) {
         sortType = DmGlobal::SortByAddTimeASC;
         // 倒序
@@ -1949,7 +1950,7 @@ void DataManager::sortPlaylist(const int &type, const QString &hash, bool signal
             sortType = DmGlobal::SortByCustomASC;
             playlistMeta.sortType = sortType;
             qCDebug(dmMusic) << "Using custom sort type:" << sortType;
-            emit signalPlaylistSortChanged(playlistMeta.uuid);
+            emitSortChanged = true;
             break;
         }
         default:
@@ -2036,7 +2037,7 @@ void DataManager::sortPlaylist(const int &type, const QString &hash, bool signal
             }
             if (signalFlag) {
                 qCDebug(dmMusic) << "Emitting playlist sort changed signal for:" << playlistMeta.uuid;
-                emit signalPlaylistSortChanged(playlistMeta.uuid);
+                emitSortChanged = true;
             }
         }
     } else {
@@ -2071,7 +2072,7 @@ void DataManager::sortPlaylist(const int &type, const QString &hash, bool signal
             }
             if (sortFlag && signalFlag) {
                 qCDebug(dmMusic) << "Emitting album sort changed signal";
-                emit signalPlaylistSortChanged(playlistMeta.uuid);
+                emitSortChanged = true;
             }
         } else if (playlistMeta.uuid == "artist") {
             qCDebug(dmMusic) << "Sorting artist list";
@@ -2104,7 +2105,7 @@ void DataManager::sortPlaylist(const int &type, const QString &hash, bool signal
             }
             if (sortFlag && signalFlag) {
                 qCDebug(dmMusic) << "Emitting artist sort changed signal";
-                emit signalPlaylistSortChanged(playlistMeta.uuid);
+                emitSortChanged = true;
             }
         } else if (playlistMeta.uuid == "albumResult") {
             qCDebug(dmMusic) << "Sorting album search results";
@@ -2142,7 +2143,7 @@ void DataManager::sortPlaylist(const int &type, const QString &hash, bool signal
                     m_data->m_searchAlbums.append(info.name);
                 }
                 qCDebug(dmMusic) << "Updated sorted album search results, count:" << m_data->m_searchAlbums.size();
-                emit signalPlaylistSortChanged(playlistMeta.uuid);
+                emitSortChanged = true;
             }
         } else {
             qCDebug(dmMusic) << "Sorting artist search results";
@@ -2180,7 +2181,7 @@ void DataManager::sortPlaylist(const int &type, const QString &hash, bool signal
                     m_data->m_searchArtists.append(info.name);
                 }
                 qCDebug(dmMusic) << "Updated sorted artist search results, count:" << m_data->m_searchArtists.size();
-                emit signalPlaylistSortChanged(playlistMeta.uuid);
+                emitSortChanged = true;
             }
         }
     }
@@ -2198,9 +2199,22 @@ void DataManager::sortPlaylist(const int &type, const QString &hash, bool signal
     if (!isDerivedView
             || ((playlistMeta.uuid == "album" || playlistMeta.uuid == "artist") && oldSortType != playlistMeta.sortType))
         invalidateDerivedData();
+    // m_allAlbums/m_allArtists were re-sorted in place (std::sort may also
+    // reorder equal keys with an unchanged sort type): the cached QVariant
+    // conversion no longer matches them.
+    if (playlistMeta.uuid == "album")
+        m_data->m_albumVariantVersion = 0;
+    else if (playlistMeta.uuid == "artist")
+        m_data->m_artistVariantVersion = 0;
     // sorting m_allAlbums/m_allArtists invalidates name->index; rebuild both
     rebuildAlbumNameIndex();
     rebuildArtistNameIndex();
+    // Emit only now: receivers (e.g. AlbumModel.qml) reload the lists
+    // synchronously and must see the updated caches and indexes.
+    if (emitSortChanged) {
+        const QString uuid = playlistMeta.uuid;
+        emit signalPlaylistSortChanged(uuid);
+    }
 }
 
 bool DataManager::deletePlaylist(QString playlistHash)
