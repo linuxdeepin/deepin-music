@@ -488,6 +488,76 @@ TEST(DataManagerSortToggleTest, toggleSortCoversFlippingLogic)
 }
 
 // ============================================================================
+// sortPlaylist("album"/"artist") : receivers of signalPlaylistSortChanged
+// (AlbumModel.qml / ArtistModel.qml) reload the lists synchronously, so the
+// variant lists must already be in the new order when the signal fires.
+// ============================================================================
+namespace {
+QStringList variantNames(const QVariantList &list)
+{
+    QStringList names;
+    for (const QVariant &v : list)
+        names << v.toMap().value("name").toString();
+    return names;
+}
+
+std::unique_ptr<DataManager> makeLibraryWithAlbums()
+{
+    std::unique_ptr<DataManager> dm(makeDataMgr());
+    const QStringList albums{"Beta", "Alpha", "Gamma"};
+    const QStringList artists{"Bob", "Ann", "Cid"};
+    for (int i = 0; i < albums.size(); ++i) {
+        DMusic::MediaMeta m;
+        m.hash = QString("h%1").arg(i);
+        m.localPath = QString("/music/%1.mp3").arg(i);
+        m.title = albums[i];
+        m.album = albums[i];
+        m.artist = artists[i];
+        m.timestamp = 100 + i;
+        Utils::updateChineseMetaInfo(m);
+        dm->slotAddOneMeta(QStringList() << "all", m);
+    }
+    return dm;
+}
+}
+
+TEST(DataManagerSortSignalTest, albumVariantListIsSortedWhenSignalFires)
+{
+    auto dm = makeLibraryWithAlbums();
+    dm->sortPlaylist(DmGlobal::SortByAblumASC, "album", false);
+    (void)dm->allAlbumVariantList();  // warm the cache with the ASC order
+
+    QStringList seen;
+    QObject::connect(dm.get(), &DataManager::signalPlaylistSortChanged, dm.get(),
+                     [&](const QString &hash) {
+        if (hash == "album")
+            seen = variantNames(dm->allAlbumVariantList());
+    }, Qt::DirectConnection);
+    dm->sortPlaylist(DmGlobal::SortByAblum, "album", true);  // toggles to DES
+
+    EXPECT_EQ(seen, (QStringList{"Gamma", "Beta", "Alpha"}));
+    EXPECT_EQ(variantNames(dm->allAlbumVariantList()), seen);
+}
+
+TEST(DataManagerSortSignalTest, artistVariantListIsSortedWhenSignalFires)
+{
+    auto dm = makeLibraryWithAlbums();
+    dm->sortPlaylist(DmGlobal::SortByArtistASC, "artist", false);
+    (void)dm->allArtistVariantList();
+
+    QStringList seen;
+    QObject::connect(dm.get(), &DataManager::signalPlaylistSortChanged, dm.get(),
+                     [&](const QString &hash) {
+        if (hash == "artist")
+            seen = variantNames(dm->allArtistVariantList());
+    }, Qt::DirectConnection);
+    dm->sortPlaylist(DmGlobal::SortByArtist, "artist", true);  // toggles to DES
+
+    EXPECT_EQ(seen, (QStringList{"Cid", "Bob", "Ann"}));
+    EXPECT_EQ(variantNames(dm->allArtistVariantList()), seen);
+}
+
+// ============================================================================
 // importMetas : 用真实 mp3 触发异步导入（DBOperate Worker 线程）
 // 激活 importMetas / slotImportMetas / addMetaToAlbum / addMetaToArtist /
 // load*DB 等核心数据通路——这是 :memory: 空库无法触及的路径
