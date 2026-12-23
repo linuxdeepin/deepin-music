@@ -714,8 +714,10 @@ bool DataManager::loadCurrentMetasDB()
 
     QSqlQuery query(m_data->m_database);
     query.setForwardOnly(true);
+    // The uuid is validated above; quoting the table name as well keeps
+    // allowed characters such as "--" from being parsed as SQL syntax.
     // 加载歌单数据
-    if (!query.prepare(QString("SELECT music_id FROM playlist_%1 order by sort_id ASC LIMIT %2")
+    if (!query.prepare(QString("SELECT music_id FROM \"playlist_%1\" order by sort_id ASC LIMIT %2")
                        .arg(m_data->m_currentHash).arg(FirstLoadCount))) {
         qCWarning(dmMusic) << "Failed to prepare query:" << query.lastError();
         return false;
@@ -738,7 +740,7 @@ bool DataManager::loadCurrentMetasDB()
     QSqlQuery metaQuery(m_data->m_database);
     metaQuery.setForwardOnly(true);
     // LIMIT applies to playlist entries (as before), not to the joined rows.
-    const QString joinSql = QString("SELECT %1 FROM (SELECT music_id, sort_id FROM playlist_%2 "
+    const QString joinSql = QString("SELECT %1 FROM (SELECT music_id, sort_id FROM \"playlist_%2\" "
                                     "ORDER BY sort_id ASC LIMIT %3) p "
                                     "JOIN musicNew m ON m.hash = p.music_id ORDER BY p.sort_id ASC")
                             .arg(metaColumns, m_data->m_currentHash).arg(FirstLoadCount);
