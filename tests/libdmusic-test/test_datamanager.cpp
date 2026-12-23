@@ -21,6 +21,8 @@
 #include <QDir>
 #include <QTemporaryDir>
 #include <QSignalSpy>
+#include <QSqlDatabase>
+#include <QSqlQuery>
 
 #include "datamanager.h"
 #include "global.h"
@@ -1740,4 +1742,40 @@ TEST(DataManagerMovePlaylistInsertTest, moveBeforeValidNextPlaylist)
         if (after[i].uuid == pl2.uuid) newPl2 = i;
     }
     EXPECT_LT(newPl3, newPl2);
+}
+
+// ============================================================================
+// SQLite pragmas: synchronous=NORMAL only when WAL is really active.
+// ============================================================================
+namespace {
+QString pragmaValue(const char *name)
+{
+    QSqlQuery q(QSqlDatabase::database());
+    if (!q.exec(QString("PRAGMA %1").arg(QLatin1String(name))) || !q.next())
+        return QString();
+    return q.value(0).toString().toLower();
+}
+}
+
+TEST(DataManagerPragmaTest, fileDatabaseUsesWalWithNormalSync)
+{
+    // injected paths other than ":memory:" are rejected; use a temporary
+    // cache dir so the default on-disk database lands there
+    QTemporaryDir dir;
+    ASSERT_TRUE(dir.isValid());
+    const QString oldCache = DmGlobal::cachePath();
+    DmGlobal::setCachePath(dir.path());
+    {
+        std::unique_ptr<DataManager> dm(new DataManager({"mp3"}, nullptr, QString()));
+        EXPECT_EQ(pragmaValue("journal_mode"), "wal");
+        EXPECT_EQ(pragmaValue("synchronous"), "1");  // NORMAL
+    }
+    DmGlobal::setCachePath(oldCache);
+}
+
+TEST(DataManagerPragmaTest, keepsFullSyncWhenWalIsUnavailable)
+{
+    std::unique_ptr<DataManager> dm(makeDataMgr());  // ":memory:" cannot use WAL
+    EXPECT_NE(pragmaValue("journal_mode"), "wal");
+    EXPECT_EQ(pragmaValue("synchronous"), "2");  // FULL (SQLite default)
 }
