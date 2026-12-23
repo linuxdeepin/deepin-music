@@ -84,6 +84,9 @@ public:
     // Cache路径
     static void setCachePath(const QString &path);
     static QString cachePath();
+    // cachePath() + "/images/default_cover.png", built once per cache path
+    // (implicitly shared afterwards) instead of on every MediaMeta construction.
+    static QString defaultCoverUrl();
     // Music路径
     static void setMusicPath(const QString &path);
     static QString musicPath();
@@ -151,7 +154,7 @@ struct MediaMeta {
     QString creator;
 
     QString searchID;
-    QString coverUrl    = DmGlobal::cachePath() + "/images/default_cover.png";
+    QString coverUrl    = DmGlobal::defaultCoverUrl();
 
     bool    hasimage    = false;
     bool    favourite   = false;
