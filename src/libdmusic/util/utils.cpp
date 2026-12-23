@@ -398,14 +398,26 @@ static QString buildPinyinSearchKey(const QString &rawText)
 // was redone for every title/album/artist on every keystroke; memoize it.
 static QString pinyinSearchKey(const QString &text)
 {
+    // Bounded by stored characters (keys + values), not entry count, so long
+    // metadata cannot grow it unchecked: ~4M chars is ~8 MB of string data,
+    // enough for every title/album/artist of a library of tens of thousands
+    // of tracks. When full, start over (simple and keeps lookups O(1)).
+    static constexpr qsizetype kMaxCachedChars = 4 * 1024 * 1024;
     thread_local QHash<QString, QString> cache;
+    thread_local qsizetype cachedChars = 0;
     auto it = cache.constFind(text);
     if (it != cache.constEnd())
         return it.value();
-    if (cache.size() > 200000)
-        cache.clear();
     const QString key = buildPinyinSearchKey(text);
+    const qsizetype entryChars = text.size() + key.size();
+    if (entryChars > kMaxCachedChars)
+        return key;  // never cache a single oversized entry
+    if (cachedChars + entryChars > kMaxCachedChars) {
+        cache.clear();
+        cachedChars = 0;
+    }
     cache.insert(text, key);
+    cachedChars += entryChars;
     return key;
 }
 
