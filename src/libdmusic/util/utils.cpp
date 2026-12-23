@@ -8,6 +8,7 @@
 
 #include <unicode/ucsdet.h>
 
+#include <QHash>
 #include <QMutex>
 #include <QDBusInterface>
 #include <QCryptographicHash>
@@ -375,37 +376,60 @@ QVariantMap Utils::playlistToVariantMap(const DMusic::PlaylistInfo &playlist)
     return metaMap;
 }
 
+// Text with every Chinese character replaced by its pinyin and "\r"/"\n"
+// removed, i.e. the concatenation of simpleChineseSplit(text).
+static QString buildPinyinSearchKey(const QString &rawText)
+{
+    QString text = rawText;
+    if (text.contains(QLatin1Char('\r')) || text.contains(QLatin1Char('\n')))
+        text.remove(QLatin1Char('\r')).remove(QLatin1Char('\n'));
+    QString key;
+    key.reserve(text.size());
+    for (const QChar &c : std::as_const(text)) {
+        if (Utils::isChinese(c))
+            key += toChinese(QString(c));
+        else
+            key += c;
+    }
+    return key;
+}
+
+// Pinyin conversion (Chinese2Pinyin per character) dominated search time and
+// was redone for every title/album/artist on every keystroke; memoize it.
+static QString pinyinSearchKey(const QString &text)
+{
+    thread_local QHash<QString, QString> cache;
+    auto it = cache.constFind(text);
+    if (it != cache.constEnd())
+        return it.value();
+    if (cache.size() > 200000)
+        cache.clear();
+    const QString key = buildPinyinSearchKey(text);
+    cache.insert(text, key);
+    return key;
+}
+
 bool Utils::containsStr(QString searchText, QString text)
 {
     qCDebug(dmMusic) << "Performing string search - Search text:" << searchText;
-    text = QString(text).remove("\r").remove("\n");
     bool chineseFlag = false;
-    for (auto ch : searchText) {
+    for (const QChar &ch : std::as_const(searchText)) {
         if (isChinese(ch)) {
             chineseFlag = true;
             break;
         }
     }
-    
+
     if (chineseFlag) {
         qCDebug(dmMusic) << "Performing Chinese text search";
+        if (text.contains(QLatin1Char('\r')) || text.contains(QLatin1Char('\n')))
+            text.remove(QLatin1Char('\r')).remove(QLatin1Char('\n'));
         return text.contains(searchText);
-    } else {
-        auto curTextList = simpleChineseSplit(text);
-        QString curTextListStr = "";
-        if (!curTextList.isEmpty()) {
-            for (auto mText : curTextList) {
-                if (mText.contains(searchText, Qt::CaseInsensitive)) {
-                    qCDebug(dmMusic) << "return true, Chinese text search - Matched text:" << mText;
-                    return true;
-                }
-                curTextListStr += mText;
-            }
-            if (curTextListStr.contains(searchText, Qt::CaseInsensitive)) {
-                qCDebug(dmMusic) << "return true, English text search - Matched text:" << curTextListStr;
-                return true;
-            }
-        }
-        return text.contains(searchText, Qt::CaseInsensitive);
     }
+
+    // Previously: match any single split word, else their concatenation, else
+    // the raw text. A word is a substring of the concatenation, and a raw-text
+    // match cannot span a Chinese character (the query has none), so all three
+    // reduce to one case-insensitive search in the pinyin key.
+    return pinyinSearchKey(text).contains(searchText, Qt::CaseInsensitive);
 }
