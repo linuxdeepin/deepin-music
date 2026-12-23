@@ -31,21 +31,39 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release")
 endif()
 
 # 编译优化参数
+# Compiler options go to CMAKE_<LANG>_FLAGS and linker options (-Wl,...) to the
+# per-target-kind linker flags, so the shared library gets the same linker
+# options as the executable and compile commands carry no linker options.
 if (NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
     if (CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "mips64")
-        SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3 -Wl,-O1 -Wl,--as-needed -Wl,-E -fPIE -ffunction-sections -fdata-sections -Wl,--gc-sections -ftree-vectorize -march=loongson3a -mhard-float -mno-micromips -mno-mips16 -flax-vector-conversions -mloongson-ext2 -mloongson-mmi -z noexecstack")
-        SET(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -O3 -Wl,-O1 -Wl,--as-needed -Wl,-E -fPIE -ffunction-sections -fdata-sections -Wl,--gc-sections -ftree-vectorize -march=loongson3a -mhard-float -mno-micromips -mno-mips16 -flax-vector-conversions -mloongson-ext2 -mloongson-mmi -z noexecstack")
+        set(OPT_COMPILE_FLAGS "-O3 -fPIE -ffunction-sections -fdata-sections -ftree-vectorize -march=loongson3a -mhard-float -mno-micromips -mno-mips16 -flax-vector-conversions -mloongson-ext2 -mloongson-mmi")
+        set(OPT_LINK_FLAGS "-Wl,-O1 -Wl,--as-needed -Wl,-E -Wl,--gc-sections -Wl,-z,noexecstack")
+    elseif (WIN32)
+        # Windows: -Wl,-E (export-dynamic) not supported, use -Wl,--export-all-symbols if needed
+        set(OPT_COMPILE_FLAGS "-O3 -fPIE -ffunction-sections -fdata-sections")
+        set(OPT_LINK_FLAGS "-Wl,-O1 -Wl,--as-needed -Wl,--gc-sections")
     else()
-        if (WIN32)
-            # Windows: -Wl,-E (export-dynamic) not supported, use -Wl,--export-all-symbols if needed
-            SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3 -Wl,-O1 -Wl,--as-needed -fPIE -ffunction-sections -fdata-sections -Wl,--gc-sections")
-            SET(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -O3 -Wl,-O1 -Wl,--as-needed -fPIE -ffunction-sections -fdata-sections -Wl,--gc-sections")
-        else()
-            SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3 -Wl,-O1 -Wl,--as-needed -Wl,-E -fPIE -ffunction-sections -fdata-sections -Wl,--gc-sections")
-            SET(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -O3 -Wl,-O1 -Wl,--as-needed -Wl,-E -fPIE -ffunction-sections -fdata-sections -Wl,--gc-sections")
-        endif()
+        set(OPT_COMPILE_FLAGS "-O3 -fPIE -ffunction-sections -fdata-sections")
+        set(OPT_LINK_FLAGS "-Wl,-O1 -Wl,--as-needed -Wl,-E -Wl,--gc-sections")
     endif()
-    SET(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -pie")
+    string(APPEND CMAKE_CXX_FLAGS " ${OPT_COMPILE_FLAGS}")
+    string(APPEND CMAKE_C_FLAGS " ${OPT_COMPILE_FLAGS}")
+    string(APPEND CMAKE_EXE_LINKER_FLAGS " ${OPT_LINK_FLAGS} -pie")
+    string(APPEND CMAKE_SHARED_LINKER_FLAGS " ${OPT_LINK_FLAGS}")
+    string(APPEND CMAKE_MODULE_LINKER_FLAGS " ${OPT_LINK_FLAGS}")
+endif()
+
+# Optional link-time optimization (off by default; packagers can enable it).
+option(ENABLE_LTO "Enable link-time optimization for non-Debug builds" OFF)
+if (ENABLE_LTO AND NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
+    include(CheckIPOSupported)
+    check_ipo_supported(RESULT LTO_SUPPORTED OUTPUT LTO_ERROR LANGUAGES C CXX)
+    if (LTO_SUPPORTED)
+        message("Enable link-time optimization.")
+        set(CMAKE_INTERPROCEDURAL_OPTIMIZATION ON)
+    else()
+        message(WARNING "LTO requested but not supported: ${LTO_ERROR}")
+    endif()
 endif()
 
 include_directories(${PROJECT_BINARY_DIR})
