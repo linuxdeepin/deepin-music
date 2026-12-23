@@ -648,6 +648,56 @@ int DataManager::allMusicCountDB()
     return count;
 }
 
+namespace {
+// Column list shared by both track loaders; metaFromRow() reads them by position.
+const char kMetaColumns[] = "hash, localpath, title, artist, album, "
+                            "filetype, track, offset, length, size, "
+                            "timestamp, invalid, search_id, cuepath, "
+                            "lyricPath, codec, py_title, py_artist, py_album, hasimage, orititle, oriartist, orialbum";
+
+// Per-load constants, computed once instead of once per row.
+struct MetaRowContext {
+    QString imagesDir = DmGlobal::cachePath() + "/images/";
+    QString defaultCover = DmGlobal::cachePath() + "/images/default_cover.png";
+    QString unknownAlbum = DmGlobal::unknownAlbumText();
+    QString unknownArtist = DmGlobal::unknownArtistText();
+};
+
+MediaMeta metaFromRow(const QSqlQuery &query, const MetaRowContext &ctx)
+{
+    MediaMeta meta;
+    meta.hash = query.value(0).toString();
+    meta.localPath = query.value(1).toString();
+    meta.title = query.value(2).toString();
+    meta.artist = query.value(3).toString();
+    meta.album = query.value(4).toString();
+    meta.filetype = query.value(5).toString();
+    meta.track = query.value(6).toInt();
+    meta.offset = query.value(7).toLongLong();
+    meta.length = query.value(8).toLongLong();
+    meta.size = query.value(9).toLongLong();
+    meta.timestamp = query.value(10).toLongLong();
+    meta.invalid = query.value(11).toBool();
+    meta.searchID = query.value(12).toString();
+    meta.cuePath = query.value(13).toString();
+    meta.lyricPath = query.value(14).toString();
+    meta.codec = query.value(15).toString();
+    meta.pinyinTitle = query.value(16).toString();
+    meta.pinyinArtist = query.value(17).toString();
+    meta.pinyinAlbum = query.value(18).toString();
+    meta.hasimage = query.value(19).toBool();
+    meta.coverUrl = meta.hasimage ? ctx.imagesDir + meta.hash + ".jpg" : ctx.defaultCover;
+    meta.originalTitle = query.value(20).toByteArray();
+    meta.originalArtist = query.value(21).toByteArray();
+    meta.originalAlbum = query.value(22).toByteArray();
+    if (meta.album.isEmpty())
+        meta.album = ctx.unknownAlbum;
+    if (meta.artist.isEmpty())
+        meta.artist = ctx.unknownArtist;
+    return meta;
+}
+} // namespace
+
 bool DataManager::loadCurrentMetasDB()
 {
     qCDebug(dmMusic) << "Loading current playlist metas from database";
@@ -657,9 +707,17 @@ bool DataManager::loadCurrentMetasDB()
         return false;
     }
 
+    if (!isValidPlaylistUuid(m_data->m_currentHash)) {
+        qCWarning(dmMusic) << "Rejected invalid playlist uuid:" << m_data->m_currentHash;
+        return false;
+    }
+
     QSqlQuery query(m_data->m_database);
+    query.setForwardOnly(true);
+    // The uuid is validated above; quoting the table name as well keeps
+    // allowed characters such as "--" from being parsed as SQL syntax.
     // 加载歌单数据
-    if (!query.prepare(QString("SELECT music_id FROM playlist_%1 order by sort_id ASC LIMIT %2")
+    if (!query.prepare(QString("SELECT music_id FROM \"playlist_%1\" order by sort_id ASC LIMIT %2")
                        .arg(m_data->m_currentHash).arg(FirstLoadCount))) {
         qCWarning(dmMusic) << "Failed to prepare query:" << query.lastError();
         return false;
@@ -676,66 +734,26 @@ bool DataManager::loadCurrentMetasDB()
     }
 
     qCDebug(dmMusic) << "Loading song data for" << m_data->m_allPlaylist[index].sortMetas.size() << "metas";
-    //加载歌曲数据
-    // 防御性编程：使用参数化查询代替字符串拼接
-    const QString queryString = "SELECT hash, localpath, title, artist, album, "
-                                "filetype, track, offset, length, size, "
-                                "timestamp, invalid, search_id, cuepath, "
-                                "lyricPath, codec, py_title, py_artist, py_album, hasimage, orititle, oriartist, orialbum "
-                                "FROM musicNew WHERE hash=:hash";
-    for (const QString &metaStr : m_data->m_allPlaylist[index].sortMetas) {
-        if (!query.prepare(queryString)) {
-            qCCritical(dmMusic) << "Failed to prepare meta query for hash:" << metaStr << "error:" << query.lastError();
-            continue;
-        }
-        query.bindValue(":hash", metaStr);
-        if (!query.exec()) {
-            qCCritical(dmMusic) << "Failed to execute meta query for hash:" << metaStr << "error:" << query.lastError();
-            continue;
-        }
-
-        while (query.next()) {
-            MediaMeta meta;
-            meta.hash = query.value(0).toString();
-            meta.localPath = query.value(1).toString();
-            meta.title = query.value(2).toString();
-            meta.artist = query.value(3).toString();
-            meta.album = query.value(4).toString();
-            meta.filetype = query.value(5).toString();
-            meta.track = query.value(6).toInt();
-            meta.offset = query.value(7).toLongLong();
-            meta.length = query.value(8).toLongLong();
-            meta.size = query.value(9).toLongLong();
-            meta.timestamp = query.value(10).toLongLong();
-            meta.invalid = query.value(11).toBool();
-            meta.searchID = query.value(12).toString();
-            meta.cuePath = query.value(13).toString();
-            meta.lyricPath = query.value(14).toString();
-            meta.codec = query.value(15).toString();
-            meta.pinyinTitle = query.value(16).toString();
-            meta.pinyinArtist = query.value(17).toString();
-            meta.pinyinAlbum = query.value(18).toString();
-            meta.hasimage = query.value(19).toBool();
-            if (meta.hasimage) {
-                meta.coverUrl = DmGlobal::cachePath() + "/images/" + meta.hash + ".jpg";
-            } else {
-                meta.coverUrl = DmGlobal::cachePath() + "/images/default_cover.png";
-            }
-            meta.originalTitle = query.value(20).toByteArray();
-            meta.originalArtist = query.value(21).toByteArray();
-            meta.originalAlbum = query.value(22).toByteArray();
-            if (meta.album.isEmpty()) {
-                meta.album = DmGlobal::unknownAlbumText();
-            }
-            if (meta.artist.isEmpty()) {
-                meta.artist = DmGlobal::unknownArtistText();
-            }
-
-            m_data->m_allMetas.append(meta);
-            addMetaToAlbum(meta);
-            addMetaToArtist(meta);
-            qCDebug(dmMusic) << "Loaded meta from database:" << meta.title << "artist:" << meta.artist << "album:" << meta.album;
-        }
+    // One JOIN instead of one SELECT per playlist entry.
+    QString metaColumns = QString::fromLatin1(kMetaColumns);
+    metaColumns.replace(QRegularExpression(QStringLiteral("(^|, )")), QStringLiteral("\\1m."));
+    QSqlQuery metaQuery(m_data->m_database);
+    metaQuery.setForwardOnly(true);
+    // LIMIT applies to playlist entries (as before), not to the joined rows.
+    const QString joinSql = QString("SELECT %1 FROM (SELECT music_id, sort_id FROM \"playlist_%2\" "
+                                    "ORDER BY sort_id ASC LIMIT %3) p "
+                                    "JOIN musicNew m ON m.hash = p.music_id ORDER BY p.sort_id ASC")
+                            .arg(metaColumns, m_data->m_currentHash).arg(FirstLoadCount);
+    if (!metaQuery.prepare(joinSql) || !metaQuery.exec()) {
+        qCCritical(dmMusic) << "Failed to load current playlist metas:" << metaQuery.lastError();
+        return false;
+    }
+    const MetaRowContext ctx;
+    while (metaQuery.next()) {
+        const MediaMeta meta = metaFromRow(metaQuery, ctx);
+        m_data->m_allMetas.append(meta);
+        addMetaToAlbum(meta);
+        addMetaToArtist(meta);
     }
 
     rebuildMetaHashIndex();
@@ -748,14 +766,9 @@ bool DataManager::loadCurrentMetasDB()
 bool DataManager::loadMetasDB()
 {
     qCDebug(dmMusic) << "Loading all metas from database";
-    QString queryString("SELECT hash, localpath, title, artist, album, "
-                        "filetype, track, offset, length, size, "
-                        "timestamp, invalid, search_id, cuepath, "
-                        "lyricPath, codec, py_title, py_artist, py_album, hasimage, orititle, oriartist, orialbum "
-                        "FROM musicNew");
-
     QSqlQuery queryNew(m_data->m_database);
-    if (!queryNew.prepare(queryString)) {
+    queryNew.setForwardOnly(true);  // no client-side row cache for a single forward pass
+    if (!queryNew.prepare(QString("SELECT %1 FROM musicNew").arg(QLatin1String(kMetaColumns)))) {
         qCCritical(dmMusic) << "Failed to prepare query:" << queryNew.lastError();
         return false;
     }
@@ -766,44 +779,12 @@ bool DataManager::loadMetasDB()
     m_data->m_allMetas.clear();
     m_data->m_allAlbums.clear();
     m_data->m_allArtists.clear();
+    m_data->m_albumNameIndex.clear();
+    m_data->m_artistNameIndex.clear();
 
+    const MetaRowContext ctx;
     while (queryNew.next()) {
-        MediaMeta meta;
-        meta.hash = queryNew.value(0).toString();
-        meta.localPath = queryNew.value(1).toString();
-        meta.title = queryNew.value(2).toString();
-        meta.artist = queryNew.value(3).toString();
-        meta.album = queryNew.value(4).toString();
-        meta.filetype = queryNew.value(5).toString();
-        meta.track = queryNew.value(6).toInt();
-        meta.offset = queryNew.value(7).toLongLong();
-        meta.length = queryNew.value(8).toLongLong();
-        meta.size = queryNew.value(9).toLongLong();
-        meta.timestamp = queryNew.value(10).toLongLong();
-        meta.invalid = queryNew.value(11).toBool();
-        meta.searchID = queryNew.value(12).toString();
-        meta.cuePath = queryNew.value(13).toString();
-        meta.lyricPath = queryNew.value(14).toString();
-        meta.codec = queryNew.value(15).toString();
-        meta.pinyinTitle = queryNew.value(16).toString();
-        meta.pinyinArtist = queryNew.value(17).toString();
-        meta.pinyinAlbum = queryNew.value(18).toString();
-        meta.hasimage = queryNew.value(19).toBool();
-        if (meta.hasimage) {
-            meta.coverUrl = DmGlobal::cachePath() + "/images/" + meta.hash + ".jpg";
-        } else {
-            meta.coverUrl = DmGlobal::cachePath() + "/images/default_cover.png";
-        }
-        meta.originalTitle = queryNew.value(20).toByteArray();
-        meta.originalArtist = queryNew.value(21).toByteArray();
-        meta.originalAlbum = queryNew.value(22).toByteArray();
-        if (meta.album.isEmpty()) {
-            meta.album = DmGlobal::unknownAlbumText();
-        }
-        if (meta.artist.isEmpty()) {
-            meta.artist = DmGlobal::unknownArtistText();
-        }
-
+        const MediaMeta meta = metaFromRow(queryNew, ctx);
         m_data->m_allMetas.append(meta);
         addMetaToAlbum(meta);
         addMetaToArtist(meta);
@@ -853,6 +834,7 @@ bool DataManager::loadPlaylistMetasDB()
 {
     qCDebug(dmMusic) << "Loading playlist metas from database";
     QSqlQuery query(m_data->m_database);
+    query.setForwardOnly(true);
     // 加载数据
     for (int i = 0; i < m_data->m_allPlaylist.size(); ++i) {
         if (!m_data->m_allPlaylist[i].saveFalg) continue;
