@@ -2907,6 +2907,17 @@ void DataManager::initPlaylist()
         qCCritical(dmMusic) << "Failed to open database:" << m_data->m_database.lastError();
     } else {
         qCDebug(dmMusic) << "Successfully opened database";
+        // WAL: commits append to a log instead of rewriting pages + journal;
+        // synchronous=NORMAL is crash-safe under WAL (only the last commit may be
+        // lost on power failure), and temp tables/indices stay in RAM.
+        QSqlQuery pragma(m_data->m_database);
+        for (const char *stmt : {"PRAGMA journal_mode=WAL",
+                                 "PRAGMA synchronous=NORMAL",
+                                 "PRAGMA temp_store=MEMORY",
+                                 "PRAGMA cache_size=-8000"}) {
+            if (!pragma.exec(QLatin1String(stmt)))
+                qCWarning(dmMusic) << "Failed to apply" << stmt << pragma.lastError();
+        }
     }
 
     QSqlQuery query(m_data->m_database);
