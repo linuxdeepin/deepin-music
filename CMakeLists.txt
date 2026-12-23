@@ -55,12 +55,21 @@ endif()
 
 # Optional link-time optimization (off by default; packagers can enable it).
 option(ENABLE_LTO "Enable link-time optimization for non-Debug builds" OFF)
-if (ENABLE_LTO AND NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
+get_property(IS_MULTI_CONFIG GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
+if (ENABLE_LTO AND (IS_MULTI_CONFIG OR NOT CMAKE_BUILD_TYPE STREQUAL "Debug"))
     include(CheckIPOSupported)
     check_ipo_supported(RESULT LTO_SUPPORTED OUTPUT LTO_ERROR LANGUAGES C CXX)
     if (LTO_SUPPORTED)
         message("Enable link-time optimization.")
-        set(CMAKE_INTERPROCEDURAL_OPTIMIZATION ON)
+        if (IS_MULTI_CONFIG)
+            # CMAKE_BUILD_TYPE is unused here: enable IPO per configuration so
+            # Debug stays without LTO.
+            foreach (cfg RELEASE RELWITHDEBINFO MINSIZEREL)
+                set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_${cfg} ON)
+            endforeach()
+        else()
+            set(CMAKE_INTERPROCEDURAL_OPTIMIZATION ON)
+        endif()
     else()
         message(WARNING "LTO requested but not supported: ${LTO_ERROR}")
     endif()
