@@ -68,9 +68,12 @@ QStringList Utils::simpleChineseSplit(QString &str)
                 wordList.last().append(c);
                 qCDebug(dmMusic) << "Add alphabeta to last word list:" << c;
             }
+            // Must be updated before 'continue', otherwise every letter became
+            // its own word and the *Short initials held whole Latin words.
+            isLastAlphabeta = true;
             continue;
         }
-        isLastAlphabeta = isCurAlphabeta;
+        isLastAlphabeta = false;
         //除了中文外，其它字符不作特殊处理
         if (isChinese(c)) {
             wordList << toChinese(c);
