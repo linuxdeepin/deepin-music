@@ -14,12 +14,12 @@
     <message>
         <location filename="../src/music-player/albumlist/AlbumDefaultPage.qml" line="60"/>
         <source>Drag music files here or</source>
-        <translation>Drag musikfiler här eller</translation>
+        <translation>Dra musikfiler hit eller</translation>
     </message>
     <message>
         <location filename="../src/music-player/albumlist/AlbumDefaultPage.qml" line="64"/>
         <source> scan the Music directory</source>
-        <translation> skanna Musikkatalogen</translation>
+        <translation> skanna musikmappen</translation>
     </message>
 </context>
 <context>
@@ -99,7 +99,7 @@
     <message>
         <location filename="../src/music-player/musicsublist/AlbumSublist.qml" line="46"/>
         <source>Duration</source>
-        <translation>Varaktighet</translation>
+        <translation>Speltid</translation>
     </message>
 </context>
 <context>
@@ -125,7 +125,7 @@
     <message>
         <location filename="../src/music-player/musicsublist/AlbumSublistView.qml" line="66"/>
         <source>Duration</source>
-        <translation>Varaktighet</translation>
+        <translation>Speltid</translation>
     </message>
 </context>
 <context>
@@ -156,7 +156,7 @@
     <message>
         <location filename="../src/music-player/musicList/AllMusicDefaultPage.qml" line="67"/>
         <source>Drag music files here or</source>
-        <translation>Drag musikfiler här eller</translation>
+        <translation>Dra musikfiler hit eller</translation>
     </message>
     <message>
         <location filename="../src/music-player/musicList/AllMusicDefaultPage.qml" line="104"/>
@@ -166,17 +166,17 @@
     <message>
         <location filename="../src/music-player/musicList/AllMusicDefaultPage.qml" line="116"/>
         <source>Click “</source>
-        <translation>Klicka på “</translation>
+        <translation>Klicka på ”</translation>
     </message>
     <message>
         <location filename="../src/music-player/musicList/AllMusicDefaultPage.qml" line="127"/>
         <source>” to add a song to My Favorites</source>
-        <translation>” för att lägga till en låt i Mina Favoriter</translation>
+        <translation>” för att lägga till en låt i Mina favoriter</translation>
     </message>
     <message>
         <location filename="../src/music-player/musicList/AllMusicDefaultPage.qml" line="163"/>
         <source>No songs yet. Click “</source>
-        <translation>Inga låtar ännu. Klicka på “</translation>
+        <translation>Inga låtar ännu. Klicka på ”</translation>
     </message>
     <message>
         <location filename="../src/music-player/musicList/AllMusicDefaultPage.qml" line="174"/>
@@ -186,7 +186,7 @@
     <message>
         <location filename="../src/music-player/musicList/AllMusicDefaultPage.qml" line="71"/>
         <source> scan the Music directory</source>
-        <translation>skanna Musikkatalogen</translation>
+        <translation>skanna musikmappen</translation>
     </message>
 </context>
 <context>
@@ -235,7 +235,7 @@
     <message>
         <location filename="../src/music-player/musicList/AllMusicListView.qml" line="54"/>
         <source>Duration</source>
-        <translation>Varaktighet</translation>
+        <translation>Speltid</translation>
     </message>
 </context>
 <context>
@@ -253,12 +253,12 @@
     <message>
         <location filename="../src/music-player/singerlist/ArtistDefaultPage.qml" line="61"/>
         <source>Drag music files here or</source>
-        <translation>Drag musikfiler här eller</translation>
+        <translation>Dra musikfiler hit eller</translation>
     </message>
     <message>
         <location filename="../src/music-player/singerlist/ArtistDefaultPage.qml" line="65"/>
         <source> scan the Music directory</source>
-        <translation>skanna Musik-katalogen</translation>
+        <translation>skanna musikmappen</translation>
     </message>
 </context>
 <context>
@@ -315,7 +315,7 @@
     <message>
         <location filename="../src/music-player/musicsublist/ArtistSublistView.qml" line="70"/>
         <source>Duration</source>
-        <translation>Varaktighet</translation>
+        <translation>Speltid</translation>
     </message>
 </context>
 <context>
@@ -349,12 +349,12 @@
     <message>
         <location filename="../src/music-player/dialogs/CloseConfirmDialog.qml" line="36"/>
         <source>Please choose your action</source>
-        <translation>Välj din åtgärd</translation>
+        <translation>Välj en åtgärd</translation>
     </message>
     <message>
         <location filename="../src/music-player/dialogs/CloseConfirmDialog.qml" line="50"/>
         <source>Minimize to system tray</source>
-        <translation>Minimera till systembrickan</translation>
+        <translation>Minimera till systemfältet</translation>
     </message>
     <message>
         <location filename="../src/music-player/dialogs/CloseConfirmDialog.qml" line="62"/>
@@ -392,12 +392,12 @@
     <message>
         <location filename="../src/music-player/playlist/CurrentPlayList.qml" line="114"/>
         <source>%1 songs</source>
-        <translation>%1 låtar</translation>
+        <translation>&apos;%1 låtar&apos;</translation>
     </message>
     <message>
         <location filename="../src/music-player/playlist/CurrentPlayList.qml" line="128"/>
         <source>Empty</source>
-        <translation>Tom</translation>
+        <translation>Töm</translation>
     </message>
 </context>
 <context>
@@ -441,7 +441,7 @@
     <message>
         <location filename="../src/music-player/dialogs/DeleteLocalDialog.qml" line="45"/>
         <source>The song files contained will also be deleted</source>
-        <translation>Låtfilerna som ingår kommer också att tas bort</translation>
+        <translation>De tillhörande låtfilerna tas också bort</translation>
     </message>
     <message>
         <location filename="../src/music-player/dialogs/DeleteLocalDialog.qml" line="53"/>
@@ -507,12 +507,12 @@
     <message>
         <location filename="../src/music-player/dialogs/EqualizerDialog.qml" line="17"/>
         <source>Club</source>
-        <translation>Club</translation>
+        <translation>Klubb</translation>
     </message>
     <message>
         <location filename="../src/music-player/dialogs/EqualizerDialog.qml" line="18"/>
         <source>Dance</source>
-        <translation>Dance</translation>
+        <translation>Dans</translation>
     </message>
     <message>
         <location filename="../src/music-player/dialogs/EqualizerDialog.qml" line="19"/>
@@ -537,7 +537,7 @@
     <message>
         <location filename="../src/music-player/dialogs/EqualizerDialog.qml" line="23"/>
         <source>Hall</source>
-        <translation>Sal</translation>
+        <translation>Konsertsal</translation>
     </message>
     <message>
         <location filename="../src/music-player/dialogs/EqualizerDialog.qml" line="24"/>
@@ -547,7 +547,7 @@
     <message>
         <location filename="../src/music-player/dialogs/EqualizerDialog.qml" line="25"/>
         <source>Party</source>
-        <translation>Party</translation>
+        <translation>Fest</translation>
     </message>
     <message>
         <location filename="../src/music-player/dialogs/EqualizerDialog.qml" line="26"/>
@@ -577,7 +577,7 @@
     <message>
         <location filename="../src/music-player/dialogs/EqualizerDialog.qml" line="31"/>
         <source>Soft Rock</source>
-        <translation>Soft Rock</translation>
+        <translation>Mjukrock</translation>
     </message>
     <message>
         <location filename="../src/music-player/dialogs/EqualizerDialog.qml" line="32"/>
@@ -602,7 +602,7 @@
     <message>
         <location filename="../src/music-player/dialogs/EqualizerDialog.qml" line="320"/>
         <source>Preamplifier</source>
-        <translation>Förförstärkare</translation>
+        <translation>Förförstärkning</translation>
     </message>
     <message>
         <location filename="../src/music-player/dialogs/EqualizerDialog.qml" line="491"/>
@@ -623,7 +623,7 @@
     <message>
         <location filename="../src/music-player/dialogs/ImportFailedDialog.qml" line="32"/>
         <source>Import failed, no valid music file found</source>
-        <translation>Import misslyckades, inga giltiga musikfiler hittades</translation>
+        <translation>Importen misslyckades: inga giltiga musikfiler hittades</translation>
     </message>
     <message>
         <location filename="../src/music-player/dialogs/ImportFailedDialog.qml" line="36"/>
@@ -669,7 +669,7 @@
     <message>
         <location filename="../src/music-player/lyric/LyricPage.qml" line="180"/>
         <source>No lyrics found</source>
-        <translation>Ingen text hittades</translation>
+        <translation>Inga låttexter hittades</translation>
     </message>
     <message>
         <location filename="../src/music-player/lyric/LyricPage.qml" line="190"/>
@@ -688,7 +688,7 @@
     <message>
         <location filename="../src/music-player/mainwindow/MainWindow.qml" line="206"/>
         <source>Play/Pause</source>
-        <translation>Spela/Pausa</translation>
+        <translation>Spela upp/pausa</translation>
     </message>
     <message>
         <location filename="../src/music-player/mainwindow/MainWindow.qml" line="210"/>
@@ -713,7 +713,7 @@
     <message>
         <location filename="../src/music-player/mainwindow/MainWindow.qml" line="375"/>
         <source>Added to &quot;%1&quot;</source>
-        <translation>Tillagd i &quot;%1&quot;</translation>
+        <translation>Tillagd i ”%1”</translation>
     </message>
     <message>
         <location filename="../src/music-player/mainwindow/MainWindow.qml" line="378"/>
@@ -738,7 +738,7 @@
     <message>
         <location filename="../src/music-player/mainwindow/MainWindow.qml" line="423"/>
         <source>All Songs</source>
-        <translation>Alla Låtar</translation>
+        <translation>Alla låtar</translation>
     </message>
 </context>
 <context>
@@ -751,17 +751,17 @@
     <message>
         <location filename="../src/music-player/musicmousemenu/MulitSelectMenu.qml" line="28"/>
         <source>Remove from playlist</source>
-        <translation>Ta bort från spellista</translation>
+        <translation>Ta bort från spellistan</translation>
     </message>
     <message>
         <location filename="../src/music-player/musicmousemenu/MulitSelectMenu.qml" line="28"/>
         <source>Remove from play queue</source>
-        <translation>Ta bort från spelkö</translation>
+        <translation>Ta bort från spelkön</translation>
     </message>
     <message>
         <location filename="../src/music-player/musicmousemenu/MulitSelectMenu.qml" line="35"/>
         <source>Delete from local disk</source>
-        <translation>Ta bort från lokal disk</translation>
+        <translation>Ta bort från den lokala disken</translation>
     </message>
 </context>
 <context>
@@ -784,7 +784,7 @@
     <message>
         <location filename="../src/music-player/musicbaseandsonglist/MusicBaselistview.qml" line="42"/>
         <source>All Songs</source>
-        <translation>Alla Låtar</translation>
+        <translation>Alla låtar</translation>
     </message>
     <message>
         <location filename="../src/music-player/musicbaseandsonglist/MusicBaselistview.qml" line="47"/>
@@ -840,7 +840,7 @@
     <message>
         <location filename="../src/music-player/dialogs/MusicInfoDialog.qml" line="108"/>
         <source>Duration</source>
-        <translation>Varaktighet</translation>
+        <translation>Speltid</translation>
     </message>
     <message>
         <location filename="../src/music-player/dialogs/MusicInfoDialog.qml" line="115"/>
@@ -873,17 +873,17 @@
     <message>
         <location filename="../src/music-player/musicmousemenu/MusicMoreMenu.qml" line="62"/>
         <source>Remove from playlist</source>
-        <translation>Ta bort från spellista</translation>
+        <translation>Ta bort från spellistan</translation>
     </message>
     <message>
         <location filename="../src/music-player/musicmousemenu/MusicMoreMenu.qml" line="62"/>
         <source>Remove from play queue</source>
-        <translation>Ta bort från spelkö</translation>
+        <translation>Ta bort från spelkön</translation>
     </message>
     <message>
         <location filename="../src/music-player/musicmousemenu/MusicMoreMenu.qml" line="72"/>
         <source>Delete from local disk</source>
-        <translation>Ta bort från lokal disk</translation>
+        <translation>Ta bort från den lokala disken</translation>
     </message>
     <message>
         <location filename="../src/music-player/musicmousemenu/MusicMoreMenu.qml" line="79"/>
@@ -893,7 +893,7 @@
     <message>
         <location filename="../src/music-player/musicmousemenu/MusicMoreMenu.qml" line="104"/>
         <source>Song info</source>
-        <translation>Låtinfo</translation>
+        <translation>Låtinformation</translation>
     </message>
 </context>
 <context>
@@ -995,12 +995,12 @@
     <message>
         <location filename="../src/music-player/dialogs/SettingsDialog.qml" line="42"/>
         <source>Autoplay</source>
-        <translation>Autouppspelning</translation>
+        <translation>Automatisk uppspelning</translation>
     </message>
     <message>
         <location filename="../src/music-player/dialogs/SettingsDialog.qml" line="53"/>
         <source>Remember playback position on exit</source>
-        <translation>Kom ihåg uppspelningsposition vid avslut</translation>
+        <translation>Kom ihåg uppspelningspositionen när du avslutar</translation>
     </message>
     <message>
         <location filename="../src/music-player/dialogs/SettingsDialog.qml" line="66"/>
@@ -1015,7 +1015,7 @@
     <message>
         <location filename="../src/music-player/dialogs/SettingsDialog.qml" line="91"/>
         <source>Minimize to system tray</source>
-        <translation>Minimera till aktivitetsfältet</translation>
+        <translation>Minimera till systemfältet</translation>
     </message>
     <message>
         <location filename="../src/music-player/dialogs/SettingsDialog.qml" line="98"/>
@@ -1030,12 +1030,12 @@
     <message>
         <location filename="../src/music-player/dialogs/SettingsDialog.qml" line="137"/>
         <source>Shortcuts</source>
-        <translation>Kortkommandon</translation>
+        <translation>Snabbtangenter</translation>
     </message>
     <message>
         <location filename="../src/music-player/dialogs/SettingsDialog.qml" line="158"/>
         <source>Play/Pause</source>
-        <translation>Spela/Pausa</translation>
+        <translation>Spela upp/pausa</translation>
     </message>
     <message>
         <location filename="../src/music-player/dialogs/SettingsDialog.qml" line="201"/>
@@ -1050,12 +1050,12 @@
     <message>
         <location filename="../src/music-player/dialogs/SettingsDialog.qml" line="290"/>
         <source>Volume up</source>
-        <translation>Volym upp</translation>
+        <translation>Höj volymen</translation>
     </message>
     <message>
         <location filename="../src/music-player/dialogs/SettingsDialog.qml" line="335"/>
         <source>Volume down</source>
-        <translation>Volym ner</translation>
+        <translation>Sänk volymen</translation>
     </message>
     <message>
         <location filename="../src/music-player/dialogs/SettingsDialog.qml" line="379"/>
@@ -1075,7 +1075,7 @@
     <message>
         <location filename="../src/music-player/dialogs/SettingsDialog.qml" line="490"/>
         <source>This shortcut key conflicts with [%1], click Replace to make this shortcut key take effect immediately</source>
-        <translation>Det här kortkommandot används redan för [%1]. Klicka på Ersätt för att använda det nya kortkommandot direkt.</translation>
+        <translation>Den här snabbtangenten används redan för [%1]. Klicka på Ersätt för att använda den nya snabbtangenten direkt</translation>
     </message>
 </context>
 <context>
@@ -1103,7 +1103,7 @@
     <message>
         <location filename="../src/music-player/util/shortcut.cpp" line="70"/>
         <source>Play/Pause</source>
-        <translation>Spela/Pausa</translation>
+        <translation>Spela upp/pausa</translation>
     </message>
     <message>
         <location filename="../src/music-player/util/shortcut.cpp" line="71"/>
@@ -1118,12 +1118,12 @@
     <message>
         <location filename="../src/music-player/util/shortcut.cpp" line="73"/>
         <source>Volume Up</source>
-        <translation>Volym upp</translation>
+        <translation>Höj volymen</translation>
     </message>
     <message>
         <location filename="../src/music-player/util/shortcut.cpp" line="74"/>
         <source>Volume Down</source>
-        <translation>Volym ner</translation>
+        <translation>Sänk volymen</translation>
     </message>
     <message>
         <location filename="../src/music-player/util/shortcut.cpp" line="75"/>
@@ -1143,7 +1143,7 @@
     <message>
         <location filename="../src/music-player/util/shortcut.cpp" line="80"/>
         <source>Song info</source>
-        <translation>Låttitel</translation>
+        <translation>Låtinformation</translation>
     </message>
     <message>
         <location filename="../src/music-player/util/shortcut.cpp" line="83"/>
@@ -1163,7 +1163,7 @@
     <message>
         <location filename="../src/music-player/util/shortcut.cpp" line="86"/>
         <source>Remove from playlist</source>
-        <translation>Ta bort från spellista</translation>
+        <translation>Ta bort från spellistan</translation>
     </message>
     <message>
         <location filename="../src/music-player/util/shortcut.cpp" line="89"/>
@@ -1173,7 +1173,7 @@
     <message>
         <location filename="../src/music-player/util/shortcut.cpp" line="90"/>
         <source>Display shortcuts</source>
-        <translation>Visa genvägar</translation>
+        <translation>Visa snabbtangenter</translation>
     </message>
 </context>
 <context>
@@ -1259,7 +1259,7 @@
     <message>
         <location filename="../src/music-player/allItems/SublistTitleButton.qml" line="54"/>
         <source>%1 songs</source>
-        <translation>%1 låtar</translation>
+        <translation>&apos;%1 låtar&apos;</translation>
     </message>
     <message>
         <location filename="../src/music-player/allItems/SublistTitleButton.qml" line="64"/>
@@ -1320,7 +1320,7 @@
     <message>
         <location filename="../src/music-player/mainwindow/Toolbar.qml" line="261"/>
         <source>Play/Pause</source>
-        <translation>Spela/Pausa</translation>
+        <translation>Spela upp/pausa</translation>
     </message>
     <message>
         <location filename="../src/music-player/mainwindow/Toolbar.qml" line="282"/>
