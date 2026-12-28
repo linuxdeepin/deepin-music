@@ -1005,7 +1005,7 @@
     <message>
         <location filename="../src/music-player/dialogs/SettingsDialog.qml" line="66"/>
         <source>Enable fade in/out</source>
-        <translation>Aktivera intoning och uttoning</translation>
+        <translation>Aktivera toning in och ut</translation>
     </message>
     <message>
         <location filename="../src/music-player/dialogs/SettingsDialog.qml" line="78"/>
