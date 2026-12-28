@@ -327,12 +327,18 @@ TEST(UtilsArtistToVariantMapTest, mapsCoreFieldsAndNestedMusicinfos)
 // simpleChineseSplit : 中英混合分词，中文转拼音
 // 注意：依赖 Dtk::Core::Chinese2Pinyin，只断言可观察不变量
 // ============================================================================
-TEST(UtilsSimpleChineseSplitTest, preservesAsciiLetterAndDigitClassification)
+TEST(UtilsSimpleChineseSplitTest, groupsConsecutiveAsciiLetters)
 {
-    // 此任务仅替换字符分类实现，不改变当前连续 ASCII 字母、数字和符号的分词结果。
+    // 连续 ASCII 字母合并为一个词；数字和符号仍逐字符拆分。
     QString s = "Ab12-";
     const QStringList result = Utils::simpleChineseSplit(s);
-    EXPECT_EQ(result, QStringList({"A", "b", "1", "2", "-"}));
+    EXPECT_EQ(result, QStringList({"Ab", "1", "2", "-"}));
+}
+
+TEST(UtilsSimpleChineseSplitTest, separatesWordsAroundNonLetters)
+{
+    QString s = "Love Song";
+    EXPECT_EQ(Utils::simpleChineseSplit(s), QStringList({"Love", " ", "Song"}));
 }
 
 TEST(UtilsSimpleChineseSplitTest, convertsChineseToPinyin)
@@ -366,6 +372,19 @@ TEST(UtilsUpdateChineseMetaInfoTest, fillsPinyinFieldsForAscii)
     // ASCII 经 simpleChineseSplit 聚合，pinyin 字段应非空
     EXPECT_FALSE(meta.pinyinTitle.isEmpty());
     EXPECT_FALSE(meta.pinyinTitleShort.isEmpty());
+}
+
+TEST(UtilsUpdateChineseMetaInfoTest, shortFieldsHoldWordInitials)
+{
+    DMusic::MediaMeta meta;
+    meta.title = "Love Song";
+    meta.album = "Blue";
+    meta.artist = "AB CD";
+    Utils::updateChineseMetaInfo(meta);
+    EXPECT_EQ(meta.pinyinTitle, QString("Love Song"));
+    EXPECT_EQ(meta.pinyinTitleShort, QString("L S"));
+    EXPECT_EQ(meta.pinyinAlbumShort, QString("B"));
+    EXPECT_EQ(meta.pinyinArtistShort, QString("A C"));
 }
 
 // ============================================================================
