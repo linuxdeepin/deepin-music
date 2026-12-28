@@ -28,6 +28,7 @@
 #include <QSaveFile>
 
 #include <algorithm>
+#include <functional>
 
 #include "audioanalysis.h"
 #include "utils.h"
@@ -148,87 +149,37 @@ static bool compareAlbumName(const AlbumInfo &data)
     return data.name == strcmpAlbumName;
 }
 
-// 升序
-static bool moreThanTimestampASC(MediaMeta v1, MediaMeta v2)
+// Sort a list by a key computed once per element (n key computations instead of
+// n*log(n) inside the comparator). The comparator sees the same answers as a
+// direct comparison of the elements, so the resulting order is identical.
+template <typename T, typename KeyFn, typename Less>
+static void sortByPrecomputedKey(QList<T> &list, KeyFn keyOf, Less less)
 {
-    return v1.timestamp < v2.timestamp;
+    using Key = std::decay_t<decltype(keyOf(std::declval<const T &>()))>;
+    QVector<QPair<Key, int>> keyed;
+    keyed.reserve(list.size());
+    for (int i = 0; i < list.size(); ++i)
+        keyed.append(qMakePair(keyOf(list.at(i)), i));
+    std::sort(keyed.begin(), keyed.end(), [&less](const QPair<Key, int> &a, const QPair<Key, int> &b) {
+        return less(a.first, b.first);
+    });
+    QList<T> sorted;
+    sorted.reserve(list.size());
+    for (const QPair<Key, int> &entry : std::as_const(keyed))
+        sorted.append(std::move(list[entry.second]));
+    list = std::move(sorted);
 }
 
-static bool moreThanTitleASC(const MediaMeta &v1, const MediaMeta &v2)
+template <typename Info>
+static QString pinyinSortKey(const Info &info)
 {
-    return v1.pinyinTitle.toLower() < v2.pinyinTitle.toLower();
+    return info.pinyin.toLower();
 }
 
-static bool moreThanArtistASC(const MediaMeta &v1, const MediaMeta &v2)
+template <typename Info>
+static qint64 timestampSortKey(const Info &info)
 {
-    return v1.pinyinArtist.toLower() < v2.pinyinArtist.toLower();
-}
-
-static bool moreThanAblumASC(const MediaMeta &v1, const MediaMeta &v2)
-{
-    return v1.pinyinAlbum.toLower() < v2.pinyinAlbum.toLower();
-}
-// 降序
-static bool moreThanTimestampDES(MediaMeta v1, MediaMeta v2)
-{
-    return v1.timestamp > v2.timestamp;
-}
-
-static bool moreThanTitleDES(const MediaMeta &v1, const MediaMeta &v2)
-{
-    return v1.pinyinTitle.toLower() > v2.pinyinTitle.toLower();
-}
-
-static bool moreThanArtistDES(const MediaMeta &v1, const MediaMeta &v2)
-{
-    return v1.pinyinArtist.toLower() > v2.pinyinArtist.toLower();
-}
-
-static bool moreThanAblumDES(const MediaMeta &v1, const MediaMeta &v2)
-{
-    return v1.pinyinAlbum.toLower() > v2.pinyinAlbum.toLower();
-}
-
-// 升序
-static bool moreThanAlbumTimestampASC(AlbumInfo v1, AlbumInfo v2)
-{
-    return v1.timestamp < v2.timestamp;
-}
-
-static bool moreThanAlbumTitleASC(const AlbumInfo &v1, const AlbumInfo &v2)
-{
-    return v1.pinyin.toLower() < v2.pinyin.toLower();
-}
-// 降序
-static bool moreThanAlbumTimestampDES(const AlbumInfo &v1, const AlbumInfo &v2)
-{
-    return v1.timestamp > v2.timestamp;
-}
-
-static bool moreThanAlbumTitleDES(const AlbumInfo &v1, const AlbumInfo &v2)
-{
-    return v1.pinyin.toLower() > v2.pinyin.toLower();
-}
-
-// 升序
-static bool moreThanArtistTimestampASC(ArtistInfo v1, ArtistInfo v2)
-{
-    return v1.timestamp < v2.timestamp;
-}
-
-static bool moreThanArtistTitleASC(const ArtistInfo &v1, const ArtistInfo &v2)
-{
-    return v1.pinyin.toLower() < v2.pinyin.toLower();
-}
-// 降序
-static bool moreThanArtistTimestampDES(ArtistInfo v1, ArtistInfo v2)
-{
-    return v1.timestamp > v2.timestamp;
-}
-
-static bool moreThanArtistTitleDES(const ArtistInfo &v1, const ArtistInfo &v2)
-{
-    return v1.pinyin.toLower() > v2.pinyin.toLower();
+    return info.timestamp;
 }
 
 class DataManagerPrivate
@@ -1918,75 +1869,75 @@ void DataManager::sortPlaylist(const int &type, const QString &hash, bool signal
 
     if (playlistMeta.uuid != "album" && playlistMeta.uuid != "artist"
             && playlistMeta.uuid != "albumResult" && playlistMeta.uuid != "artistResult") {
-        QList<DMusic::MediaMeta> allMetas;
-        QStringList sortMetas = playlistMeta.uuid == "musicResult" ? m_data->m_searchMetas : playlistMeta.sortMetas;
-        for (QString hash : sortMetas) {
-            allMetas.append(metaFromHash(hash));
-        }
+        // Sort lightweight {key, timestamp, hash} records instead of full MediaMeta
+        // copies, and lower-case each sort key once instead of on every comparison.
+        // The comparator yields the same results as before, so std::sort produces
+        // the same permutation.
+        enum SortField { ByTime, ByTitle, ByArtist, ByAlbum };
+        SortField field = ByTime;
+        bool descending = false;
         bool sortFlag = true;
-        qCDebug(dmMusic) << "Sorting" << allMetas.size() << "metas in playlist";
-
         switch (sortType) {
-        case DmGlobal::SortByAddTimeASC: {
-            std::sort(allMetas.begin(), allMetas.end(), moreThanTimestampASC);
-            qCDebug(dmMusic) << "Sorted by timestamp ascending";
-        }
-        break;
-        case DmGlobal::SortByTitleASC: {
-            std::sort(allMetas.begin(), allMetas.end(), moreThanTitleASC);
-            qCDebug(dmMusic) << "Sorted by title ascending";
-        }
-        break;
-        case DmGlobal::SortByArtistASC: {
-            std::sort(allMetas.begin(), allMetas.end(), moreThanArtistASC);
-            qCDebug(dmMusic) << "Sorted by artist ascending";
-        }
-        break;
-        case DmGlobal::SortByAblumASC: {
-            std::sort(allMetas.begin(), allMetas.end(), moreThanAblumASC);
-            qCDebug(dmMusic) << "Sorted by album ascending";
-        }
-        break;
-        case DmGlobal::SortByAddTimeDES: {
-            std::sort(allMetas.begin(), allMetas.end(), moreThanTimestampDES);
-            qCDebug(dmMusic) << "Sorted by timestamp descending";
-        }
-        break;
-        case DmGlobal::SortByTitleDES: {
-            std::sort(allMetas.begin(), allMetas.end(), moreThanTitleDES);
-            qCDebug(dmMusic) << "Sorted by title descending";
-        }
-        break;
-        case DmGlobal::SortByArtistDES: {
-            std::sort(allMetas.begin(), allMetas.end(), moreThanArtistDES);
-            qCDebug(dmMusic) << "Sorted by artist descending";
-        }
-        break;
-        case DmGlobal::SortByAblumDES: {
-            std::sort(allMetas.begin(), allMetas.end(), moreThanAblumDES);
-            qCDebug(dmMusic) << "Sorted by album descending";
-        }
-        break;
+        case DmGlobal::SortByAddTimeASC: field = ByTime; break;
+        case DmGlobal::SortByTitleASC: field = ByTitle; break;
+        case DmGlobal::SortByArtistASC: field = ByArtist; break;
+        case DmGlobal::SortByAblumASC: field = ByAlbum; break;
+        case DmGlobal::SortByAddTimeDES: field = ByTime; descending = true; break;
+        case DmGlobal::SortByTitleDES: field = ByTitle; descending = true; break;
+        case DmGlobal::SortByArtistDES: field = ByArtist; descending = true; break;
+        case DmGlobal::SortByAblumDES: field = ByAlbum; descending = true; break;
         default:
             sortFlag = false;
             qCDebug(dmMusic) << "No sorting performed";
             break;
         }
 
-        // 重新排序
         if (sortFlag) {
-            if (playlistMeta.uuid == "musicResult") {
-                m_data->m_searchMetas.clear();
-            } else {
-                playlistMeta.sortMetas.clear();
-            }
-            for (DMusic::MediaMeta meta : allMetas) {
-                if (playlistMeta.uuid == "musicResult") {
-                    m_data->m_searchMetas.append(meta.hash);
-                } else {
-                    playlistMeta.sortMetas.append(meta.hash);
+            struct SortItem {
+                QString key;
+                qint64 timestamp = 0;
+                QString hash;   // empty when the hash is unknown, as metaFromHash() returned
+            };
+            QStringList &target = playlistMeta.uuid == "musicResult" ? m_data->m_searchMetas
+                                                                     : playlistMeta.sortMetas;
+            QVector<SortItem> items;
+            items.reserve(target.size());
+            for (const QString &hash : std::as_const(target)) {
+                SortItem item;
+                const int idx = metaIndexFromHash(hash);
+                if (idx >= 0) {
+                    const MediaMeta &meta = m_data->m_allMetas.at(idx);
+                    item.hash = meta.hash;
+                    item.timestamp = meta.timestamp;
+                    switch (field) {
+                    case ByTitle: item.key = meta.pinyinTitle.toLower(); break;
+                    case ByArtist: item.key = meta.pinyinArtist.toLower(); break;
+                    case ByAlbum: item.key = meta.pinyinAlbum.toLower(); break;
+                    case ByTime: break;
+                    }
                 }
+                items.append(item);
             }
+            qCDebug(dmMusic) << "Sorting" << items.size() << "metas in playlist";
+
+            if (field == ByTime) {
+                if (descending)
+                    std::sort(items.begin(), items.end(), [](const SortItem &a, const SortItem &b) { return a.timestamp > b.timestamp; });
+                else
+                    std::sort(items.begin(), items.end(), [](const SortItem &a, const SortItem &b) { return a.timestamp < b.timestamp; });
+            } else {
+                if (descending)
+                    std::sort(items.begin(), items.end(), [](const SortItem &a, const SortItem &b) { return a.key > b.key; });
+                else
+                    std::sort(items.begin(), items.end(), [](const SortItem &a, const SortItem &b) { return a.key < b.key; });
+            }
+
+            // 重新排序
+            target.clear();
+            target.reserve(items.size());
+            for (const SortItem &item : std::as_const(items))
+                target.append(item.hash);
+
             if (signalFlag) {
                 qCDebug(dmMusic) << "Emitting playlist sort changed signal for:" << playlistMeta.uuid;
                 emit signalPlaylistSortChanged(playlistMeta.uuid);
@@ -1998,22 +1949,22 @@ void DataManager::sortPlaylist(const int &type, const QString &hash, bool signal
             bool sortFlag = true;
             switch (sortType) {
             case DmGlobal::SortByAddTimeASC: {
-                std::sort(m_data->m_allAlbums.begin(), m_data->m_allAlbums.end(), moreThanAlbumTimestampASC);
+                sortByPrecomputedKey(m_data->m_allAlbums, timestampSortKey<AlbumInfo>, std::less<qint64>());
                 qCDebug(dmMusic) << "Sorted albums by timestamp ascending";
             }
             break;
             case DmGlobal::SortByAblumASC: {
-                std::sort(m_data->m_allAlbums.begin(), m_data->m_allAlbums.end(), moreThanAlbumTitleASC);
+                sortByPrecomputedKey(m_data->m_allAlbums, pinyinSortKey<AlbumInfo>, std::less<QString>());
                 qCDebug(dmMusic) << "Sorted albums by title ascending";
             }
             break;
             case DmGlobal::SortByAddTimeDES: {
-                std::sort(m_data->m_allAlbums.begin(), m_data->m_allAlbums.end(), moreThanAlbumTimestampDES);
+                sortByPrecomputedKey(m_data->m_allAlbums, timestampSortKey<AlbumInfo>, std::greater<qint64>());
                 qCDebug(dmMusic) << "Sorted albums by timestamp descending";
             }
             break;
             case DmGlobal::SortByAblumDES: {
-                std::sort(m_data->m_allAlbums.begin(), m_data->m_allAlbums.end(), moreThanAlbumTitleDES);
+                sortByPrecomputedKey(m_data->m_allAlbums, pinyinSortKey<AlbumInfo>, std::greater<QString>());
                 qCDebug(dmMusic) << "Sorted albums by title descending";
             }
             break;
@@ -2031,22 +1982,22 @@ void DataManager::sortPlaylist(const int &type, const QString &hash, bool signal
             bool sortFlag = true;
             switch (sortType) {
             case DmGlobal::SortByAddTimeASC: {
-                std::sort(m_data->m_allArtists.begin(), m_data->m_allArtists.end(), moreThanArtistTimestampASC);
+                sortByPrecomputedKey(m_data->m_allArtists, timestampSortKey<ArtistInfo>, std::less<qint64>());
                 qCDebug(dmMusic) << "Sorted artists by timestamp ascending";
             }
             break;
             case DmGlobal::SortByArtistASC: {
-                std::sort(m_data->m_allArtists.begin(), m_data->m_allArtists.end(), moreThanArtistTitleASC);
+                sortByPrecomputedKey(m_data->m_allArtists, pinyinSortKey<ArtistInfo>, std::less<QString>());
                 qCDebug(dmMusic) << "Sorted artists by name ascending";
             }
             break;
             case DmGlobal::SortByAddTimeDES: {
-                std::sort(m_data->m_allArtists.begin(), m_data->m_allArtists.end(), moreThanArtistTimestampDES);
+                sortByPrecomputedKey(m_data->m_allArtists, timestampSortKey<ArtistInfo>, std::greater<qint64>());
                 qCDebug(dmMusic) << "Sorted artists by timestamp descending";
             }
             break;
             case DmGlobal::SortByArtistDES: {
-                std::sort(m_data->m_allArtists.begin(), m_data->m_allArtists.end(), moreThanArtistTitleDES);
+                sortByPrecomputedKey(m_data->m_allArtists, pinyinSortKey<ArtistInfo>, std::greater<QString>());
                 qCDebug(dmMusic) << "Sorted artists by name descending";
             }
             break;
@@ -2065,22 +2016,22 @@ void DataManager::sortPlaylist(const int &type, const QString &hash, bool signal
             QList<DMusic::AlbumInfo> searchAlbums = searchedAlbumInfos();
             switch (sortType) {
             case DmGlobal::SortByAddTimeASC: {
-                std::sort(searchAlbums.begin(), searchAlbums.end(), moreThanAlbumTimestampASC);
+                sortByPrecomputedKey(searchAlbums, timestampSortKey<AlbumInfo>, std::less<qint64>());
                 qCDebug(dmMusic) << "Sorted album results by timestamp ascending";
             }
             break;
             case DmGlobal::SortByAblumASC: {
-                std::sort(searchAlbums.begin(), searchAlbums.end(), moreThanAlbumTitleASC);
+                sortByPrecomputedKey(searchAlbums, pinyinSortKey<AlbumInfo>, std::less<QString>());
                 qCDebug(dmMusic) << "Sorted album results by title ascending";
             }
             break;
             case DmGlobal::SortByAddTimeDES: {
-                std::sort(searchAlbums.begin(), searchAlbums.end(), moreThanAlbumTimestampDES);
+                sortByPrecomputedKey(searchAlbums, timestampSortKey<AlbumInfo>, std::greater<qint64>());
                 qCDebug(dmMusic) << "Sorted album results by timestamp descending";
             }
             break;
             case DmGlobal::SortByAblumDES: {
-                std::sort(searchAlbums.begin(), searchAlbums.end(), moreThanAlbumTitleDES);
+                sortByPrecomputedKey(searchAlbums, pinyinSortKey<AlbumInfo>, std::greater<QString>());
                 qCDebug(dmMusic) << "Sorted album results by title descending";
             }
             break;
@@ -2103,22 +2054,22 @@ void DataManager::sortPlaylist(const int &type, const QString &hash, bool signal
             QList<DMusic::ArtistInfo> searchArtists = searchedArtistInfos();
             switch (sortType) {
             case DmGlobal::SortByAddTimeASC: {
-                std::sort(searchArtists.begin(), searchArtists.end(), moreThanArtistTimestampASC);
+                sortByPrecomputedKey(searchArtists, timestampSortKey<ArtistInfo>, std::less<qint64>());
                 qCDebug(dmMusic) << "Sorted artist results by timestamp ascending";
             }
             break;
             case DmGlobal::SortByArtistASC: {
-                std::sort(searchArtists.begin(), searchArtists.end(), moreThanArtistTitleASC);
+                sortByPrecomputedKey(searchArtists, pinyinSortKey<ArtistInfo>, std::less<QString>());
                 qCDebug(dmMusic) << "Sorted artist results by name ascending";
             }
             break;
             case DmGlobal::SortByAddTimeDES: {
-                std::sort(searchArtists.begin(), searchArtists.end(), moreThanArtistTimestampDES);
+                sortByPrecomputedKey(searchArtists, timestampSortKey<ArtistInfo>, std::greater<qint64>());
                 qCDebug(dmMusic) << "Sorted artist results by timestamp descending";
             }
             break;
             case DmGlobal::SortByArtistDES: {
-                std::sort(searchArtists.begin(), searchArtists.end(), moreThanArtistTitleDES);
+                sortByPrecomputedKey(searchArtists, pinyinSortKey<ArtistInfo>, std::greater<QString>());
                 qCDebug(dmMusic) << "Sorted artist results by name descending";
             }
             break;
