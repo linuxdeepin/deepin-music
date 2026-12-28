@@ -334,6 +334,7 @@ private:
     QSet<QString>                      m_pendingMetaTasks;
     bool                               m_pendingMetaTasksNeedRewrite = false;
     QSet<QString>                      m_metaAnalysisReadyHashes;
+    bool                               m_metasDirty = false;   // musicNew rows changed (subset of m_dirty); playlist-only changes skip the track-table rewrite
     bool                               m_dirty = false;   // true if persistent in-memory model changed and needs full saveDataToDB on exit
     QList<DMusic::AlbumInfo>          m_allAlbums;
     QHash<QString, int>               m_albumNameIndex;   // album name -> m_allAlbums index
@@ -540,6 +541,7 @@ void DataManager::deleteMetaFromAllMetas(const QStringList &hashs)
         }
     }
     removePendingMetaTasks(hashs);
+    m_data->m_metasDirty = true;
     rebuildMetaHashIndex();  // removeAt shifts indices; full rebuild is simplest
     qCDebug(dmMusic) << "Finished deleting metas";
 }
@@ -975,7 +977,45 @@ bool DataManager::deleteAllPlaylistDB()
 
 int DataManager::addMetasToPlaylistDB(const QString &uuid, const QList<MediaMeta> &metas)
 {
-    qCDebug(dmMusic) << "Adding" << metas.size() << "metas to playlist:" << uuid;
+    QStringList hashes;
+    hashes.reserve(metas.size());
+    for (const MediaMeta &meta : metas)
+        hashes.append(meta.hash);
+    return addHashesToPlaylistDB(uuid, hashes);
+}
+
+QStringList DataManager::playlistMetaHashes(const PlaylistInfo &playlist) const
+{
+    // Same membership and order as getPlaylistMetas(playlist.uuid), but hashes
+    // only: no MediaMeta copies just to persist playlist rows.
+    QStringList hashes;
+    if (playlist.uuid == "all" && playlist.sortMetas.isEmpty()) {
+        hashes.reserve(m_data->m_allMetas.size());
+        for (const MediaMeta &meta : std::as_const(m_data->m_allMetas)) {
+            if (!meta.hash.isEmpty())
+                hashes.append(meta.hash);
+        }
+        return hashes;
+    }
+    const QStringList &source = (playlist.uuid == "musicResult") ? m_data->m_searchMetas
+                                : (playlist.sortType == DmGlobal::SortByCustomASC && !playlist.sortCustomMetas.isEmpty()
+                                   ? playlist.sortCustomMetas : playlist.sortMetas);
+    hashes.reserve(source.size());
+    for (const QString &hash : source) {
+        auto it = m_data->m_metaHashIndex.constFind(hash);
+        if (it == m_data->m_metaHashIndex.constEnd())
+            continue;
+        const int index = it.value();
+        if (index >= 0 && index < m_data->m_allMetas.size() && m_data->m_allMetas.at(index).hash == hash
+                && !hash.isEmpty())
+            hashes.append(hash);
+    }
+    return hashes;
+}
+
+int DataManager::addHashesToPlaylistDB(const QString &uuid, const QStringList &hashes)
+{
+    qCDebug(dmMusic) << "Adding" << hashes.size() << "metas to playlist:" << uuid;
 
     // Reject suspicious uuid to prevent SQL injection via table-name concatenation.
     if (!isValidPlaylistUuid(uuid)) {
@@ -1028,8 +1068,8 @@ int DataManager::addMetasToPlaylistDB(const QString &uuid, const QList<MediaMeta
         return -1;
     }
 
-    for (const MediaMeta &meta : metas) {
-        if (existingHashs.contains(meta.hash)) {
+    for (const QString &hash : hashes) {
+        if (existingHashs.contains(hash)) {
             continue;  // already exists, skip
         }
 
@@ -1038,13 +1078,13 @@ int DataManager::addMetasToPlaylistDB(const QString &uuid, const QList<MediaMeta
             sortId = nextSortId++;
         }
 
-        insertQuery.bindValue(":music_id", meta.hash);
+        insertQuery.bindValue(":music_id", hash);
         insertQuery.bindValue(":playlist_id", uuid);
         insertQuery.bindValue(":sort_id", sortId);
         if (insertQuery.exec()) {
-            existingHashs.insert(meta.hash);  // guard against duplicate hash in same batch
+            existingHashs.insert(hash);  // guard against duplicate hash in same batch
             insert_count++;
-            qCDebug(dmMusic) << "Added meta" << meta.title << "to playlist" << uuid;
+            qCDebug(dmMusic) << "Added meta" << hash << "to playlist" << uuid;
         } else {
             qCCritical(dmMusic) << "Failed to add meta to playlist:" << insertQuery.lastError() << insertSql;
             anyFail = true;
@@ -1138,7 +1178,7 @@ bool DataManager::upsertMetasDB()
 void DataManager::saveDataToDB()
 {
     // Guard: skip full rewrite if in-memory model unchanged since load.
-    if (!m_data->m_dirty) {
+    if (!m_data->m_dirty && !m_data->m_metasDirty) {
         qCDebug(dmMusic) << "saveDataToDB: not dirty, skip full rewrite";
         return;
     }
@@ -1152,57 +1192,63 @@ void DataManager::saveDataToDB()
     bool ok = true;
     QSqlQuery query(m_data->m_database);
 
-    // 删除歌曲
-    QString sqlStr = QString("DELETE FROM musicNew");
-    bool isPrepare = query.prepare(sqlStr);
-    if ((!isPrepare) || (! query.exec())) {
-        qCCritical(dmMusic) << "Failed to clear musicNew table:" << query.lastError() << sqlStr;
-        ok = false;
-    }
-
-    // 重插歌曲
-    for (MediaMeta meta : m_data->m_allMetas) {
-        bool isPrepare = query.prepare("INSERT INTO musicNew ("
-                                       "hash, timestamp, title, artist, album, "
-                                       "filetype, size, track, offset, hasimage, favourite, localpath, length, "
-                                       "py_title, py_title_short, py_artist, py_artist_short, "
-                                       "py_album, py_album_short, lyricPath, codec, cuepath, orititle, oriartist, orialbum "
-                                       ") "
-                                       "VALUES ("
-                                       ":hash, :timestamp, :title, :artist, :album, "
-                                       ":filetype, :size, :track, :offset, :hasimage, :favourite, :localpath, :length, "
-                                       ":py_title, :py_title_short, :py_artist, :py_artist_short, "
-                                       ":py_album, :py_album_short, :lyricPath, :codec, :cuepath, :orititle, :oriartist, :orialbum "
-                                       ")");
-        query.bindValue(":hash", meta.hash);
-        query.bindValue(":timestamp", meta.timestamp);
-        query.bindValue(":title", meta.title);
-        query.bindValue(":artist", meta.artist);
-        query.bindValue(":album", meta.album);
-        query.bindValue(":filetype", meta.filetype);
-        query.bindValue(":size", meta.size);
-        query.bindValue(":track", meta.track);
-        query.bindValue(":offset", meta.offset);
-        query.bindValue(":hasimage", meta.hasimage);
-        query.bindValue(":favourite", meta.favourite);
-        query.bindValue(":localpath", meta.localPath);
-        query.bindValue(":length", meta.length);
-        query.bindValue(":py_title", meta.pinyinTitle);
-        query.bindValue(":py_title_short", meta.pinyinTitleShort);
-        query.bindValue(":py_artist", meta.pinyinArtist);
-        query.bindValue(":py_artist_short", meta.pinyinArtistShort);
-        query.bindValue(":py_album", meta.pinyinAlbum);
-        query.bindValue(":py_album_short", meta.pinyinAlbumShort);
-        query.bindValue(":lyricPath", meta.lyricPath);
-        query.bindValue(":codec", meta.codec);
-        query.bindValue(":cuepath", meta.cuePath);
-        query.bindValue(":orititle", meta.originalTitle);
-        query.bindValue(":oriartist", meta.originalArtist);
-        query.bindValue(":orialbum", meta.originalAlbum);
-
-        if ((!isPrepare) || (! query.exec())) {
-            qCWarning(dmMusic) << "Failed to save meta to database:" << meta.title << "error:" << query.lastError();
+    // 歌曲表：仅当歌曲本身变化时才整表重写；只改歌单（排序/增删成员）时跳过。
+    if (m_data->m_metasDirty) {
+        // 删除歌曲
+        if (!query.exec(QStringLiteral("DELETE FROM musicNew"))) {
+            qCCritical(dmMusic) << "Failed to clear musicNew table:" << query.lastError();
             ok = false;
+        }
+
+        // 重插歌曲：prepare once, then only bind + exec per row.
+        const bool isPrepare = query.prepare("INSERT INTO musicNew ("
+                                             "hash, timestamp, title, artist, album, "
+                                             "filetype, size, track, offset, hasimage, favourite, localpath, length, "
+                                             "py_title, py_title_short, py_artist, py_artist_short, "
+                                             "py_album, py_album_short, lyricPath, codec, cuepath, orititle, oriartist, orialbum "
+                                             ") "
+                                             "VALUES ("
+                                             ":hash, :timestamp, :title, :artist, :album, "
+                                             ":filetype, :size, :track, :offset, :hasimage, :favourite, :localpath, :length, "
+                                             ":py_title, :py_title_short, :py_artist, :py_artist_short, "
+                                             ":py_album, :py_album_short, :lyricPath, :codec, :cuepath, :orititle, :oriartist, :orialbum "
+                                             ")");
+        if (!isPrepare) {
+            qCCritical(dmMusic) << "Failed to prepare musicNew insert:" << query.lastError();
+            ok = false;
+        }
+        for (const MediaMeta &meta : std::as_const(m_data->m_allMetas)) {
+            if (!isPrepare) break;
+            query.bindValue(":hash", meta.hash);
+            query.bindValue(":timestamp", meta.timestamp);
+            query.bindValue(":title", meta.title);
+            query.bindValue(":artist", meta.artist);
+            query.bindValue(":album", meta.album);
+            query.bindValue(":filetype", meta.filetype);
+            query.bindValue(":size", meta.size);
+            query.bindValue(":track", meta.track);
+            query.bindValue(":offset", meta.offset);
+            query.bindValue(":hasimage", meta.hasimage);
+            query.bindValue(":favourite", meta.favourite);
+            query.bindValue(":localpath", meta.localPath);
+            query.bindValue(":length", meta.length);
+            query.bindValue(":py_title", meta.pinyinTitle);
+            query.bindValue(":py_title_short", meta.pinyinTitleShort);
+            query.bindValue(":py_artist", meta.pinyinArtist);
+            query.bindValue(":py_artist_short", meta.pinyinArtistShort);
+            query.bindValue(":py_album", meta.pinyinAlbum);
+            query.bindValue(":py_album_short", meta.pinyinAlbumShort);
+            query.bindValue(":lyricPath", meta.lyricPath);
+            query.bindValue(":codec", meta.codec);
+            query.bindValue(":cuepath", meta.cuePath);
+            query.bindValue(":orititle", meta.originalTitle);
+            query.bindValue(":oriartist", meta.originalArtist);
+            query.bindValue(":orialbum", meta.originalAlbum);
+
+            if (!query.exec()) {
+                qCWarning(dmMusic) << "Failed to save meta to database:" << meta.title << "error:" << query.lastError();
+                ok = false;
+            }
         }
     }
 
@@ -1213,7 +1259,7 @@ void DataManager::saveDataToDB()
         if (!info.saveFalg) continue;
 
         if (!addPlaylistDB(info)) ok = false;
-        if (addMetasToPlaylistDB(info.uuid, getPlaylistMetas(info.uuid)) < 0) ok = false;
+        if (addHashesToPlaylistDB(info.uuid, playlistMetaHashes(info)) < 0) ok = false;
     }
 
     // 任一步失败：rollback 并保留 dirty，下次退出重试。
@@ -1229,6 +1275,7 @@ void DataManager::saveDataToDB()
     }
 
     m_data->m_dirty = false;  // 全程成功才清
+    m_data->m_metasDirty = false;
     qCInfo(dmMusic) << "Data saved successfully";
 }
 
@@ -2244,6 +2291,7 @@ void DataManager::updateMetaCodec(const MediaMeta &meta)
     }
     m_data->m_allMetas[index] = meta;
     m_data->m_dirty = true;  // meta content updated
+    m_data->m_metasDirty = true;
 
     QString preAlbum, preArtist;
     for (int i = 0; i < m_data->m_allAlbums.size(); ++i) {
@@ -2606,6 +2654,7 @@ void DataManager::slotAddOneMeta(QStringList playlistHashs, MediaMeta meta)
                         addMetaToAlbum(curMeta);
                         addMetaToArtist(curMeta);
                         m_data->m_dirty = true;  // new meta appended -> persistent model changed
+                        m_data->m_metasDirty = true;
                         qCDebug(dmMusic) << "Added meta to all collections";
                     } else {
                         qCDebug(dmMusic) << "Meta already exists in allMetas, skipping add to all:" << curMeta.title;
@@ -2738,6 +2787,7 @@ void DataManager::slotMetaAnalysisReady(DMusic::MediaMeta meta, quint64 generati
     }
 
     m_data->m_dirty = true;  // hasimage/coverUrl/lyricPath affect DB row
+    m_data->m_metasDirty = true;
     m_data->m_metaAnalysisReadyHashes.insert(meta.hash);
     if (m_data->m_metaUpsertTimer && !m_data->m_metaUpsertTimer->isActive()) {
         m_data->m_metaUpsertTimer->start();

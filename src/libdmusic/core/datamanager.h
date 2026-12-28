@@ -122,6 +122,8 @@ private:
     bool deletePlaylistDB(const QString &uuid);
     bool deleteAllPlaylistDB();
     int addMetasToPlaylistDB(const QString &uuid, const QList<DMusic::MediaMeta> &metas);
+    int addHashesToPlaylistDB(const QString &uuid, const QStringList &hashes);
+    QStringList playlistMetaHashes(const DMusic::PlaylistInfo &playlist) const;
 
 private:
     DataManagerPrivate               *m_data;
