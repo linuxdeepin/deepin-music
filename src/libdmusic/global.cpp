@@ -84,6 +84,18 @@ QString DmGlobal::cachePath()
     return userCachePath;
 }
 
+QString DmGlobal::defaultCoverUrl()
+{
+    // thread_local: MediaMeta is also constructed on worker threads.
+    thread_local QString cachedFor;
+    thread_local QString cachedUrl;
+    if (cachedUrl.isNull() || cachedFor != userCachePath) {
+        cachedFor = userCachePath;
+        cachedUrl = userCachePath + "/images/default_cover.png";
+    }
+    return cachedUrl;
+}
+
 void DmGlobal::setMusicPath(const QString &path)
 {
     if (!path.isEmpty()) {

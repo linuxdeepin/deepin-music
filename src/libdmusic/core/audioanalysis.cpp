@@ -998,7 +998,7 @@ void AudioAnalysis::parseMetaCoverAndLyrics(DMusic::MediaMeta &meta)
 
     // FFmpeg 也没找到封面，使用默认封面
     if (!meta.hasimage) {
-        meta.coverUrl = DmGlobal::cachePath() + "/images/default_cover.png";
+        meta.coverUrl = DmGlobal::defaultCoverUrl();
         qCDebug(dmMusic) << "Using default cover for:" << path;
     }
 
