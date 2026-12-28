@@ -101,6 +101,7 @@ private:
     void restorePendingMetaTasks();
     void removePendingMetaTasks(const QStringList &hashes);
     int metaIndexFromHash(const QString &hash);
+    void invalidateDerivedData();
     void rebuildMetaHashIndex();
     int albumIndexFromName(const QString &name);
     void rebuildAlbumNameIndex();
