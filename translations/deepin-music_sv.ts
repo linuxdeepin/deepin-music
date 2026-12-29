@@ -628,7 +628,7 @@
     <message>
         <location filename="../src/music-player/dialogs/ImportFailedDialog.qml" line="36"/>
         <source>OK</source>
-        <translation>Okej</translation>
+        <translation>OK</translation>
     </message>
 </context>
 <context>
