@@ -464,7 +464,7 @@
     <message>
         <location filename="../src/music-player/dialogs/DeleteSonglistDialog.qml" line="43"/>
         <source>Are you sure you want to remove the selected %1 songs?</source>
-        <translation>Är du säker på att du vill ta bort de valda %1 låtarna?</translation>
+        <translation>Är du säker på att du vill ta bort de %1 valda låtarna?</translation>
     </message>
     <message>
         <location filename="../src/music-player/dialogs/DeleteSonglistDialog.qml" line="45"/>
