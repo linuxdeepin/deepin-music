@@ -152,7 +152,7 @@ Rectangle {
                 }
                 Label {
                     width: 80; height: 17
-                    text: musicCount === 1 ? qsTr("1 song") : qsTr("%1 songs").arg(musicCount);
+                    text: qsTr("%n songs", "", musicCount);
                     font.pixelSize: 12
                     color: "#7C7C7C"
                 }

@@ -56,7 +56,7 @@ Rectangle {
                 width: rootRectangle.width - 40; height: 68;
                 anchors.left: rootRectangle.left; anchors.leftMargin: 20
                 title: qsTr("Artists")
-                musicinfo: qsTr("%1 artists - %2 songs").arg(contenWindow.artistModels.count).arg(contenWindow.artistModels.musicCount)
+                musicinfo: qsTr("%n artists", "", contenWindow.artistModels.count) + " - " + qsTr("%n songs", "", contenWindow.artistModels.musicCount)
                 isDefault: (contenWindow.artistModels.count === 0) ? false : true
                 pageHash: "artist"
                 Accessible.name: "ArtistView_ToolButtonItem"

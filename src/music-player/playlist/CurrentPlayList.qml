@@ -113,7 +113,7 @@ CurrentFloatingPanel {
                         color: "#00000000"
                         Text {
                             id: songsCountText
-                            text: listmodel.count === 1 ? qsTr("1 song") : qsTr("%1 songs").arg(listmodel.count)
+                            text: qsTr("%n songs", "", listmodel.count)
                             color: "#7c7c7c"
                             font: DTK.fontManager.t7
                         }
