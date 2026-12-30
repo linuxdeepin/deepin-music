@@ -81,6 +81,15 @@ VlcInstance::VlcInstance(const QStringList &args,
     vlc_set_app_id_function vlc_set_app_id = (vlc_set_app_id_function)VlcDynamicInstance::VlcFunctionInstance()->resolveSymbol("libvlc_set_app_id");
     vlc_log_set_function vlc_log_set = (vlc_log_set_function)VlcDynamicInstance::VlcFunctionInstance()->resolveSymbol("libvlc_log_set");
 
+    if (!vlc_new || !vlc_set_user_agent || !vlc_set_app_id || !vlc_log_set) {
+        qCritical() << "Failed to resolve VLC function pointers:"
+                    << (!vlc_new ? "libvlc_new" : "")
+                    << (!vlc_set_user_agent ? "libvlc_set_user_agent" : "")
+                    << (!vlc_set_app_id ? "libvlc_set_app_id" : "")
+                    << (!vlc_log_set ? "libvlc_log_set" : "");
+        return;
+    }
+
     _vlcInstance = vlc_new(0, nullptr);
     vlc_set_user_agent(_vlcInstance, Global::getAppName().toStdString().c_str(), "");//name
     vlc_set_app_id(_vlcInstance, "", "", "deepin-music");//icon
