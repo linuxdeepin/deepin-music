@@ -91,6 +91,15 @@ VlcInstance::VlcInstance(const QStringList &args,
     vlc_set_app_id_function vlc_set_app_id = (vlc_set_app_id_function)DynamicLibraries::instance()->resolve("libvlc_set_app_id");
     vlc_log_set_function vlc_log_set = (vlc_log_set_function)DynamicLibraries::instance()->resolve("libvlc_log_set");
 
+    if (!vlc_new || !vlc_set_user_agent || !vlc_set_app_id || !vlc_log_set) {
+        qCCritical(dmMusic) << "Failed to resolve VLC function pointers:"
+                           << (!vlc_new ? "libvlc_new" : "")
+                           << (!vlc_set_user_agent ? "libvlc_set_user_agent" : "")
+                           << (!vlc_set_app_id ? "libvlc_set_app_id" : "")
+                           << (!vlc_log_set ? "libvlc_log_set" : "");
+        return;
+    }
+
 #ifdef Q_OS_WIN
     // Set VLC plugin path on Windows
     QString pluginPath = QCoreApplication::applicationDirPath() + "/plugins/vlc";
