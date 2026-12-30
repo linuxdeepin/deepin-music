@@ -121,7 +121,7 @@ Rectangle {
                     anchors.bottom: backgroundImage.bottom;  anchors.bottomMargin: 10
                     width: 62; height: 17
                     elide: Text.ElideRight
-                    text: musicCount === 1 ? qsTr("1 song") : qsTr("%1 songs").arg(musicCount);
+                    text: qsTr("%n songs", "", musicCount);
                     font.pixelSize: 10
                     color: palette.highlightedText
                     visible: albumItem.hovered

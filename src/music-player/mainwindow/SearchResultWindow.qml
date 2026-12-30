@@ -113,8 +113,7 @@ Rectangle {
                         }
                         Label {
                             font: DTK.fontManager.t8
-                            text: albumsModel.count !== 1 ? qsTr("%1 albums - %2 songs").arg(albumsModel.count).arg(songsModel.count) :
-                                                            (songsModel.count === 1 ? qsTr("1 album - 1 song") : qsTr("%1 album - %2 songs").arg(albumsModel.count).arg(songsModel.count))
+                            text: qsTr("%n albums", "", albumsModel.count) + " - " + qsTr("%n songs", "", songsModel.count)
                             anchors.verticalCenter: buttonLable.verticalCenter
                         }
                     }

@@ -57,7 +57,7 @@ DialogWindow {
                 if(deleteHashList.length <= 1 && removeMusic){
                     return qsTr("Are you sure you want to remove %1?").arg(dialog.musicTitle);
                 }else if(deleteHashList.length > 1 && removeMusic){
-                    return qsTr("Are you sure you want to remove the selected %1 songs?").arg(deleteHashList.length);
+                    return qsTr("Are you sure you want to remove the selected %n songs?", "", deleteHashList.length);
                 }else {
                     return qsTr("Are you sure you want to delete this playlist?");
                 }

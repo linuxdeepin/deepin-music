@@ -53,7 +53,7 @@ Rectangle {
                 anchors.bottom: parent.bottom
                 width: 56; height: 17
                 verticalAlignment: Text.AlignBottom
-                text: !currentData ? "" : (currentData.musicCount === 1 ? qsTr("1 song") : qsTr("%1 songs").arg(currentData.musicCount))
+                text: !currentData ? "" : qsTr("%n songs", "", currentData.musicCount)
                 font: DTK.fontManager.t8
                 color: backgroundButton1.palette.placeholderText
             }
