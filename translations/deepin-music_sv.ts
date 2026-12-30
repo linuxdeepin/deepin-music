@@ -1075,7 +1075,7 @@
     <message>
         <location filename="../src/music-player/dialogs/SettingsDialog.qml" line="490"/>
         <source>This shortcut key conflicts with [%1], click Replace to make this shortcut key take effect immediately</source>
-        <translation>Den här snabbtangenten används redan för [%1]. Klicka på Ersätt för att använda den nya snabbtangenten direkt</translation>
+        <translation>Kortkommandot används redan för [%1]. Klicka på Ersätt för att aktivera det nya direkt</translation>
     </message>
 </context>
 <context>
