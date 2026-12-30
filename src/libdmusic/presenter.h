@@ -158,6 +158,9 @@ signals:
 
 private:
     void tryRestoreLastTrack();
+#ifdef Q_OS_LINUX
+    void updateMprisCanPlay();
+#endif
 
     PresenterPrivate *m_data;
 };

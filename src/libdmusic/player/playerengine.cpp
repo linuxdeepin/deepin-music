@@ -87,6 +87,7 @@ private:
     QString                     m_playableMetaCacheHash;
     bool                        m_hasNextPlayableMeta    = false;
     bool                        m_hasPreviousPlayableMeta = false;
+    bool                        m_mprisCanPlay           = false;
 };
 
 PlayerEnginePrivate::PlayerEnginePrivate(PlayerEngine *parent, PlayerBase *injectedPlayer)
@@ -253,7 +254,6 @@ void PlayerEngine::setMprisPlayer(const QString &serviceName, const QString &des
     m_data->m_mprisPlayer->setDesktopEntry(desktopEntry);
     m_data->m_mprisPlayer->setIdentity(identity);
     m_data->m_mprisPlayer->setCanControl(true);
-    m_data->m_mprisPlayer->setCanPlay(true);
     updateMprisCaps();
 
     connect(this, &PlayerEngine::playbackStatusChanged,
@@ -317,6 +317,8 @@ void PlayerEngine::setMprisPlayer(const QString &serviceName, const QString &des
     });
 
     connect(m_data->m_mprisPlayer, &MprisPlayer::playPauseRequested, this, &PlayerEngine::playPause);
+
+    connect(m_data->m_mprisPlayer, &MprisPlayer::pauseRequested, this, &PlayerEngine::pauseNow);
 
     connect(m_data->m_mprisPlayer, &MprisPlayer::nextRequested,
     this, [ = ]() {
@@ -507,20 +509,30 @@ void PlayerEngine::updateMprisCaps()
     if (!m_data->m_mprisPlayer)
         return;
 
-    // Stopped 且无当前曲目时：Position 清零、禁用 Pause/Seek/Next/Previous，
-    // 避免 D-Bus 消费者读到残留属性后误操作；恢复播放时由 setMediaMeta 还原
+    // CanPause 描述当前曲目能力，不随瞬时播放状态变化；
+    // CanPlay 由“所有歌曲”曲库状态驱动，队列清空不改变它。
     const bool hasTrack = !getMediaMeta().hash.isEmpty();
-    const bool playing = playbackStatus() == DmGlobal::Playing;
-    qCDebug(dmMusic) << "Updating MPRIS caps, hasTrack:" << hasTrack << "playing:" << playing;
+    qCDebug(dmMusic) << "Updating MPRIS caps, hasTrack:" << hasTrack
+                     << "canPlay:" << m_data->m_mprisCanPlay;
 
     m_data->m_mprisPlayer->setCanGoNext(hasTrack || !isEmpty());
     m_data->m_mprisPlayer->setCanGoPrevious(hasTrack || !isEmpty());
-    m_data->m_mprisPlayer->setCanPause(playing);
+    m_data->m_mprisPlayer->setCanPlay(m_data->m_mprisCanPlay);
+    m_data->m_mprisPlayer->setCanPause(hasTrack);
     m_data->m_mprisPlayer->setCanSeek(hasTrack);
     if (!hasTrack)
         m_data->m_mprisPlayer->setPosition(0);
 #endif
 }
+
+#ifdef Q_OS_LINUX
+void PlayerEngine::setMprisCanPlay(bool hasPlayableMusic)
+{
+    qCDebug(dmMusic) << "Setting MPRIS CanPlay:" << hasPlayableMusic;
+    m_data->m_mprisCanPlay = hasPlayableMusic;
+    updateMprisCaps();
+}
+#endif
 
 void PlayerEngine::cancelManualNavigation()
 {

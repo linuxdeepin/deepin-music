@@ -71,6 +71,7 @@ public:
     QVariant valueFromSettings(const QString &key);
     void setValueToSettings(const QString &key, const QVariant &value, const bool &empty = false);
     void prepareStartupAssets();
+    int allMusicCountDB();
 
 public slots:
     void slotAddOneMeta(QStringList playlistHashs, DMusic::MediaMeta meta);
@@ -112,7 +113,6 @@ private:
     void deleteMetaFromAlbum(const QString &metaHash, const QString &name);
     void addMetaToArtist(const DMusic::MediaMeta &meta);
     void deleteMetaFromArtist(const QString &metaHash, const QString &name);
-    int allMusicCountDB();
     bool loadCurrentMetasDB();
     bool loadMetasDB();
     bool loadPlaylistDB();

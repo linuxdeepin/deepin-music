@@ -23,6 +23,7 @@ public:
     void setFadeInOut(bool flag);
 #ifdef Q_OS_LINUX
     void setMprisPlayer(const QString &serviceName, const QString &desktopEntry, const QString &identity);
+    void setMprisCanPlay(bool hasPlayableMusic);
 #endif
 #ifdef Q_OS_WIN
     void setWinSMTC(void *hwnd);

@@ -175,6 +175,9 @@ Presenter::Presenter(const QString &unknownAlbumStr, const QString &unknownArtis
             m_data->m_startupImportPending = false;
             tryRestoreLastTrack();
         }
+#ifdef Q_OS_LINUX
+        updateMprisCanPlay();
+#endif
         emit importFinished(playlistHashs, failCount, sucessCount, existCount);
     });
     connect(m_data->m_dataManager, &DataManager::signalDeleteOneMeta, this,
@@ -182,7 +185,12 @@ Presenter::Presenter(const QString &unknownAlbumStr, const QString &unknownArtis
         if (playlistHashs.contains("play") && addToPlay) m_data->m_playerEngine->removeMetaFromPlayList(hash);
         emit deleteOneMeta(playlistHashs, hash);
     });
-    connect(m_data->m_dataManager, &DataManager::signalDeleteFinished, this, &Presenter::deleteFinished);
+    connect(m_data->m_dataManager, &DataManager::signalDeleteFinished, this, [this](QStringList playlistHashs) {
+#ifdef Q_OS_LINUX
+        updateMprisCanPlay();
+#endif
+        emit deleteFinished(playlistHashs);
+    });
     connect(m_data->m_dataManager, &DataManager::signalUpdatedMetaCodec, this, [ = ](DMusic::MediaMeta meta, QString preAlbum, QString preArtist) {
         emit updatedMetaCodec(Utils::metaToVariantMap(meta), preAlbum, preArtist);
     });
@@ -260,6 +268,7 @@ void Presenter::setMprisPlayer(const QString &serviceName, const QString &deskto
                      << "Desktop Entry:" << desktopEntry
                      << "Identity:" << identity;
     m_data->m_playerEngine->setMprisPlayer(serviceName, desktopEntry, identity);
+    updateMprisCanPlay();
 }
 #endif
 
@@ -843,7 +852,17 @@ void Presenter::clearPlayList(const QString &playlistHash)
         m_data->m_playerEngine->clearPlayList();
     }
     m_data->m_dataManager->clearPlayList(playlistHash);
+#ifdef Q_OS_LINUX
+    updateMprisCanPlay();
+#endif
 }
+
+#ifdef Q_OS_LINUX
+void Presenter::updateMprisCanPlay()
+{
+    m_data->m_playerEngine->setMprisCanPlay(m_data->m_dataManager->isExistMeta());
+}
+#endif
 
 void Presenter::removeFromPlayList(const QStringList listToDel, const QString &playlistHash, bool delFlag)
 {
@@ -1300,4 +1319,3 @@ void Presenter::stop()
     qCDebug(dmMusic) << "Stopping media";
     m_data->m_playerEngine->stop();
 }
-
