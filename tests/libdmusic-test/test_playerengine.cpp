@@ -1787,7 +1787,7 @@ TEST(PlayerEngineMprisCapsTest, setMediaMetaEnablesCapsAndFillsMetadata)
     env.engine->setMediaMeta(m);
 
     EXPECT_FALSE(mpris->metadata().isEmpty());
-    expectCaps(mpris, /*canPause=*/false, /*canSeek=*/true, /*canNext=*/true,
+    expectCaps(mpris, /*canPause=*/true, /*canSeek=*/true, /*canNext=*/true,
                /*canPrev=*/true, /*pos=*/0);
 }
 
@@ -1825,8 +1825,8 @@ TEST(PlayerEngineMprisCapsTest, clearPlaylistWithTrackDisablesAllNavCaps)
                /*canPrev=*/false, /*pos=*/0);
 }
 
-// 播放中（Paused 之外）：CanPause 应打开；暂停后回关
-TEST(PlayerEngineMprisCapsTest, playingStateTogglesCanPause)
+// CanPause 跟随当前曲目存在性，不随播放状态瞬时开关
+TEST(PlayerEngineMprisCapsTest, canPauseFollowsTrackPresence)
 {
     InjectedEngine env;
     MprisPlayer *mpris = findMpris(env.engine.get());
@@ -1836,7 +1836,6 @@ TEST(PlayerEngineMprisCapsTest, playingStateTogglesCanPause)
     env.engine->addMetasToPlayList({m});
     env.engine->setMediaMeta(m);
 
-    // FakePlayer.play() 后状态变 Playing，经 stateChanged 信号同步到 MPRIS
     env.fake->m_fakeState = DmGlobal::Playing;
     emit env.fake->stateChanged(DmGlobal::Playing);
     EXPECT_EQ(mpris->playbackStatus(), Mpris::Playing);
@@ -1845,10 +1844,36 @@ TEST(PlayerEngineMprisCapsTest, playingStateTogglesCanPause)
     env.fake->m_fakeState = DmGlobal::Paused;
     emit env.fake->stateChanged(DmGlobal::Paused);
     EXPECT_EQ(mpris->playbackStatus(), Mpris::Paused);
-    EXPECT_FALSE(mpris->canPause());
+    EXPECT_TRUE(mpris->canPause());
 
     env.fake->m_fakeState = DmGlobal::Stopped;
     emit env.fake->stateChanged(DmGlobal::Stopped);
     EXPECT_EQ(mpris->playbackStatus(), Mpris::Stopped);
+    EXPECT_TRUE(mpris->canPause());
+
+    env.engine->setMediaMeta(DMusic::MediaMeta());
     EXPECT_FALSE(mpris->canPause());
+}
+
+// CanPlay 跟随曲库状态，不因当前播放队列清空而关闭
+TEST(PlayerEngineMprisCapsTest, canPlayFollowsMusicLibrary)
+{
+    InjectedEngine env;
+    MprisPlayer *mpris = findMpris(env.engine.get());
+    ASSERT_NE(mpris, nullptr);
+
+    DMusic::MediaMeta m = makePlayableCda("mc5");
+    EXPECT_FALSE(mpris->canPlay());
+
+    env.engine->setMprisCanPlay(true);
+    EXPECT_TRUE(mpris->canPlay());
+
+    env.engine->addMetasToPlayList({m});
+    env.engine->setMediaMeta(m);
+    env.engine->clearPlayList();
+    EXPECT_TRUE(mpris->canPlay());
+    EXPECT_FALSE(mpris->canPause());
+
+    env.engine->setMprisCanPlay(false);
+    EXPECT_FALSE(mpris->canPlay());
 }
