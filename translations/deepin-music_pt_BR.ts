@@ -906,7 +906,7 @@
     <message>
         <location filename="../src/music-player/main.cpp" line="141"/>
         <source>Music</source>
-        <translation>Player de música</translation>
+        <translation>Player de Música</translation>
     </message>
     <message>
         <location filename="../src/music-player/main.cpp" line="151"/>
