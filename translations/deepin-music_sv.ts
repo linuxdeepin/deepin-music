@@ -669,12 +669,12 @@
     <message>
         <location filename="../src/music-player/lyric/LyricPage.qml" line="180"/>
         <source>No lyrics found</source>
-        <translation>Inga låttexter hittades</translation>
+        <translation>Ingen låttext hittades</translation>
     </message>
     <message>
         <location filename="../src/music-player/lyric/LyricPage.qml" line="190"/>
         <source>Please put the lyric file (same name as the song) and the song file in the same folder</source>
-        <translation>Placera låttextfilen (med samma namn som låten) och låtfilen i samma mapp</translation>
+        <translation>Placera låttextfilen (med samma namn som låten) och låtfilen i samma mapp.</translation>
     </message>
 </context>
 <context>
@@ -708,7 +708,7 @@
     <message>
         <location filename="../src/music-player/mainwindow/MainWindow.qml" line="372"/>
         <source>Already added to the playlist</source>
-        <translation>Redan tillagd i spellistan</translation>
+        <translation>Finns redan i spellistan</translation>
     </message>
     <message>
         <location filename="../src/music-player/mainwindow/MainWindow.qml" line="375"/>
@@ -901,7 +901,7 @@
     <message>
         <location filename="../src/music-player/main.cpp" line="139"/>
         <source>Music is a local music player with beautiful design and simple functions.</source>
-        <translation>Deepin Music är en lokal musikspelare med tilltalande design och enkla funktioner.</translation>
+        <translation>Music är en lokal musikspelare med tilltalande utformning och enkla funktioner.</translation>
     </message>
     <message>
         <location filename="../src/music-player/main.cpp" line="141"/>
@@ -957,7 +957,7 @@
     <message>
         <location filename="../src/music-player/mainwindow/SearchResultWindow.qml" line="102"/>
         <source>1 album - 1 song</source>
-        <translation>1 album - 1 låt</translation>
+        <translation>1 album – 1 låt</translation>
     </message>
     <message>
         <location filename="../src/music-player/mainwindow/SearchResultWindow.qml" line="102"/>
@@ -1000,7 +1000,7 @@
     <message>
         <location filename="../src/music-player/dialogs/SettingsDialog.qml" line="53"/>
         <source>Remember playback position on exit</source>
-        <translation>Kom ihåg uppspelningspositionen när du avslutar</translation>
+        <translation>Kom ihåg uppspelningspositionen när programmet avslutas</translation>
     </message>
     <message>
         <location filename="../src/music-player/dialogs/SettingsDialog.qml" line="66"/>
@@ -1025,7 +1025,7 @@
     <message>
         <location filename="../src/music-player/dialogs/SettingsDialog.qml" line="105"/>
         <source>Ask me always</source>
-        <translation>Fråga mig alltid</translation>
+        <translation>Fråga alltid</translation>
     </message>
     <message>
         <location filename="../src/music-player/dialogs/SettingsDialog.qml" line="137"/>
@@ -1075,7 +1075,7 @@
     <message>
         <location filename="../src/music-player/dialogs/SettingsDialog.qml" line="490"/>
         <source>This shortcut key conflicts with [%1], click Replace to make this shortcut key take effect immediately</source>
-        <translation>Kortkommandot används redan för [%1]. Klicka på Ersätt för att aktivera det nya direkt</translation>
+        <translation>Kortkommandot krockar med [%1]. Klicka på Ersätt för att använda det här kortkommandot omedelbart.</translation>
     </message>
 </context>
 <context>
@@ -1229,7 +1229,7 @@
         <location filename="../src/music-player/allItems/SortMenu.qml" line="41"/>
         <location filename="../src/music-player/allItems/SortMenu.qml" line="46"/>
         <source>Date added</source>
-        <translation>Datum tillagt</translation>
+        <translation>Tillagd den</translation>
     </message>
     <message>
         <location filename="../src/music-player/allItems/SortMenu.qml" line="37"/>
@@ -1280,17 +1280,17 @@
     <message>
         <location filename="../src/music-player/mainwindow/Toolbar.qml" line="42"/>
         <source>Sequential play</source>
-        <translation>Uppspelning i ordning</translation>
+        <translation>Spela i ordning</translation>
     </message>
     <message>
         <location filename="../src/music-player/mainwindow/Toolbar.qml" line="42"/>
         <source>List loop</source>
-        <translation>Upprepa spellista</translation>
+        <translation>Upprepa listan</translation>
     </message>
     <message>
         <location filename="../src/music-player/mainwindow/Toolbar.qml" line="42"/>
         <source>Single loop</source>
-        <translation>Upprepa låt</translation>
+        <translation>Upprepa låten</translation>
     </message>
     <message>
         <location filename="../src/music-player/mainwindow/Toolbar.qml" line="42"/>
@@ -1335,7 +1335,7 @@
     <message>
         <location filename="../src/music-player/mainwindow/Toolbar.qml" line="437"/>
         <source>Play Queue</source>
-        <translation>Spelkö</translation>
+        <translation>Uppspelningskö</translation>
     </message>
 </context>
 <context>
@@ -1374,7 +1374,7 @@
     <message>
         <location filename="../src/music-player/mainwindow/WindowTitlebar.qml" line="89"/>
         <source>Music is a local music player with beautiful design and simple functions.</source>
-        <translation>Deepin Music är en lokal musikspelare med tilltalande design och enkla funktioner.</translation>
+        <translation>Music är en lokal musikspelare med tilltalande utformning och enkla funktioner.</translation>
     </message>
     <message>
         <location filename="../src/music-player/mainwindow/WindowTitlebar.qml" line="90"/>
